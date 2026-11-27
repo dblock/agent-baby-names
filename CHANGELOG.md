@@ -2,6 +2,7 @@
 
 ## 0.2.1 (Next)
 
+- [#26](https://github.com/dblock/agent-baby-names/pull/26): Update development dependencies and Node.js to 26.13.1 - [@dblock](https://github.com/dblock).
 - [#27](https://github.com/dblock/agent-baby-names/pull/27): Add a `branch` strategy that names a session after its Git branch - [@dblock](https://github.com/dblock).
 - [#28](https://github.com/dblock/agent-baby-names/pull/28): Add a `baby-name` strategy that names a session with a baby name from a list, without a model - [@dblock](https://github.com/dblock).
 - [#29](https://github.com/dblock/agent-baby-names/pull/29): Add an `issue` strategy that names a session after a GitHub issue or pull request that its prompt mentions - [@dblock](https://github.com/dblock).
