@@ -15,7 +15,7 @@ Agent Baby Names is a Claude Code and GitHub Copilot CLI plugin that names a new
 
 ## Invariants
 
-- Runtime code is Bash and jq only, plus Git and the GitHub CLI for the strategies that use them, with no build step; plugins run straight from a clone. Node.js is for development tools only.
+- Runtime code is Bash and jq only, plus Git, the GitHub CLI, and tmux for the strategies that use them, with no build step; plugins run straight from a clone. Node.js is for development tools only.
 - A hook never fails the user's prompt: on any error it prints nothing and exits 0.
 - Never rename a session that already has a name.
 - Scripts also run in Git Bash on Windows: take `C:\` paths apart only after `cygpath -u`, give jq files on standard input rather than as arguments, and keep LF line endings.
