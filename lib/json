@@ -6,9 +6,13 @@
 #                        when it is missing, null, or false
 #   json_values key...   like json_value, but prints each element of an array on its own line
 #   json_compact key...  prints the value at the path as compact JSON, and nothing when it is missing or null
-# json_string text prints the text as a JSON string. AGENT_BABY_NAMES_JSON set to jq or awk picks one of the two.
+# json_may_have json key fails when the JSON text cannot have the object key, so a caller can skip reading it: when
+# the text has neither the key in quotes nor a backslash that could escape it.
+# json_read key... reads each top-level key of an object, with one jq or awk, into the variable of the same name, as
+# json_value prints it. json_string text prints the text as a JSON string. AGENT_BABY_NAMES_JSON set to jq or awk picks one of the two.
 
-_json_awk="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/json.awk"
+_json_awk="${BASH_SOURCE[0]%/*}/json.awk"
+[[ "$_json_awk" == /* ]] || _json_awk="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/json.awk"
 case "${AGENT_BABY_NAMES_JSON:-}" in
   jq | awk) _json_tool="$AGENT_BABY_NAMES_JSON" ;;
   *) if type -P jq >/dev/null; then _json_tool="jq"; else _json_tool="awk"; fi ;;
@@ -23,25 +27,32 @@ if [[ "$OSTYPE" == msys* || "$OSTYPE" == cygwin* ]]; then
   export -f jq
 fi
 
-# The value at the path of keys separated by \034, or null; exactly one input value, or an error.
+# Exactly one input value, or an error.
+_json_one='[inputs] | if length == 1 then .[0] else error("not one JSON value") end'
+# The value at the path of keys separated by \034, or null.
 # shellcheck disable=SC2016 # $path is a jq variable.
-_json_get='[inputs] | if length == 1 then .[0] else error("not one JSON value") end |
-  try getpath($path | if . == "" then [] else split("\u001c") end) catch null'
+_json_get='try getpath($path | if . == "" then [] else split("\u001c") end) catch null'
 
 # Runs jq or lib/json.awk in a mode of lib/json.awk, with the path given as keys.
 _json() {
-  local mode="$1" path filter
+  local mode="$1" path filter IFS=$'\034'
   shift
-  path="$(IFS=$'\034' && printf '%s' "$*")"
+  path="$*"
   if [[ "$_json_tool" == jq ]]; then
+    # shellcheck disable=SC2016 # $doc, $path, and $key are jq variables.
     case "$mode" in
       value) filter='if . == null or . == false then empty elif type == "string" then . else tojson end' ;;
       values) filter='if . == null or . == false then empty elif type == "array" then .[] else . end |
         if type == "string" then . else tojson end' ;;
+      # Like lib/json.awk, each string ready for printf %b on its own line.
+      fields) filter='. as $doc | $path | split("\u001c")[] | . as $key | $doc | try .[$key] catch null |
+        if . == null or . == false then "" elif type == "string" then . else tojson end |
+        gsub("\\\\"; "\\\\") | gsub("\n"; "\\n") | gsub("\r"; "\\r")' ;;
       *) filter='if . == null then empty else tojson end' ;;
     esac
-    _json_jq -nr --arg path "$path" "$_json_get | $filter"
-  elif [[ "$mode" == compact ]]; then
+    [[ "$mode" == fields ]] || filter="$_json_get | $filter"
+    _json_jq -nr --arg path "$path" "$_json_one | $filter"
+  elif [[ "$mode" == compact || "$mode" == fields ]]; then
     JSON_MODE="$mode" JSON_PATH="$path" LC_ALL=C awk -f "$_json_awk"
   else
     # lib/json.awk writes strings for printf %b, which turns its escapes into bytes.
@@ -54,6 +65,18 @@ _json() {
 json_value() { _json value "$@"; }
 json_values() { _json values "$@"; }
 json_compact() { _json compact "$@"; }
+
+json_may_have() { [[ "$1" == *\\* || "$1" == *"\"$2\""* ]]; }
+
+json_read() {
+  local _json_lines _json_key _json_line
+  _json_lines="$(_json fields "$@")" || return
+  for _json_key in "$@"; do
+    IFS= read -r _json_line
+    # Bash 3.2's printf -v keeps its last output for %b of nothing, though not for %s.
+    if [[ -n "$_json_line" ]]; then printf -v "$_json_key" '%b' "$_json_line"; else printf -v "$_json_key" '%s' ""; fi
+  done <<<"$_json_lines"
+}
 
 json_string() {
   # Most names and folders need no escapes.

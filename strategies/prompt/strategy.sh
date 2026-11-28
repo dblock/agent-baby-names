@@ -7,7 +7,8 @@
 #   template  the question to ask, with placeholders (default none, which keeps the name so far)
 set -uo pipefail
 
-dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+dir="${BASH_SOURCE[0]%/*}"
+[[ "$dir" == /* && ! -L "${BASH_SOURCE[0]}" ]] || dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 # shellcheck source=lib/strategy
 source "$dir/../../lib/strategy"
 

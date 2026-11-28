@@ -54,21 +54,25 @@ if [[ -f "$config_file" ]]; then
     fail "$config_file is not a JSON object."
 fi
 
-all_options="$(json_compact strategies <<<"$config")"
+# A key that the configuration cannot have needs no JSON call to read, as in the default {}.
+all_options=""
+! json_may_have "$config" strategies || all_options="$(json_compact strategies <<<"$config")"
 [[ -z "$all_options" || "$all_options" == "{"* ]] || fail "The strategies in $config_file must be an object."
 # Every strategy gets all the strategies' options, so that one such as pick can run others with theirs.
 [[ -n "$all_options" ]] || all_options="{}"
 export AGENT_BABY_NAMES_STRATEGIES="$all_options"
 
 # The strategy is one strategy or a list of them, each checked before any runs.
-list="$(json_compact strategy <<<"$config")"
+list=""
+! json_may_have "$config" strategy || list="$(json_compact strategy <<<"$config")"
 [[ -n "$list" && "$list" != false ]] || list='["topic", "emoji"]'
 strategies=()
 executables=()
 options=()
 # shellcheck disable=SC2119 # json_values without keys reads each element of the whole list.
 while IFS= read -r strategy; do
-  strategy_options="$(json_compact strategies "$strategy" <<<"$config")"
+  strategy_options=""
+  ! json_may_have "$all_options" "$strategy" || strategy_options="$(json_compact "$strategy" <<<"$all_options")"
   [[ -n "$strategy_options" ]] || strategy_options="{}"
   [[ "$strategy_options" == "{"* ]] || fail "The options of strategy \"$strategy\" in $config_file must be an object."
   executable="$(strategy_executable "$strategy")" || fail "Unknown strategy \"$strategy\"."

@@ -8,7 +8,8 @@
 #          outside one, the same name
 set -uo pipefail
 
-dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+dir="${BASH_SOURCE[0]%/*}"
+[[ "$dir" == /* && ! -L "${BASH_SOURCE[0]}" ]] || dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 # shellcheck source=lib/json
 source "$dir/../../lib/json"
 input="$(cat)"
@@ -25,7 +26,8 @@ names_file="${names_file:-$dir/names.txt}"
 }
 names=()
 while IFS= read -r line || [[ -n "$line" ]]; do
-  line="$(sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' <<<"$line")"
+  line="${line#"${line%%[![:space:]]*}"}"
+  line="${line%"${line##*[![:space:]]}"}"
   [[ -z "$line" || "$line" == \#* ]] || names+=("$line")
 done <"$names_file"
 [[ ${#names[@]} -gt 0 ]] || exit 0

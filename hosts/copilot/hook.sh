@@ -17,13 +17,14 @@ main() {
   local input session_id title context
   input="$(cat)"
   session_id="$(json_value sessionId <<<"$input" 2>/dev/null)"
-  session_id="$(printf '%s' "$session_id" | tr -c 'A-Za-z0-9._-' '_')"
+  session_id="${session_id//[!A-Za-z0-9._-]/_}"
   [[ -n "$session_id" ]] || return 0
 
   mkdir -p "$seen_dir" 2>/dev/null || return 0
-  find "$seen_dir" -type f -mtime +90 -delete 2>/dev/null
   [[ -e "$seen_dir/$session_id" ]] && return 0
   touch "$seen_dir/$session_id" 2>/dev/null || return 0
+  # Only a new session forgets the old ones, so later prompts run nothing.
+  find "$seen_dir" -type f -mtime +90 -delete 2>/dev/null
 
   title="$("$root/bin/agent-baby-names" --host copilot <<<"$input" 2>/dev/null)"
   [[ -n "$title" ]] || return 0

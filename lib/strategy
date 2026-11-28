@@ -8,7 +8,8 @@
 #   model  the model that auto asks for each host, such as {"claude": "haiku", "copilot": "claude-haiku-4.5"}
 #          (default haiku in Claude Code and claude-haiku-4.5 in GitHub Copilot CLI)
 
-lib_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+lib_dir="${BASH_SOURCE[0]%/*}"
+[[ "$lib_dir" == /* ]] || lib_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/json
 source "$lib_dir/json"
 
@@ -17,9 +18,9 @@ options="${AGENT_BABY_NAMES_OPTIONS:-}"
 
 # Prints an option, given its name or a dotted path such as model.claude, else the default.
 option() {
-  local value keys
+  local value="" keys
   IFS=. read -ra keys <<<"$1"
-  value="$(json_value "${keys[@]}" <<<"$options" 2>/dev/null)"
+  ! json_may_have "$options" "${keys[0]}" || value="$(json_value "${keys[@]}" <<<"$options" 2>/dev/null)"
   value="${value:-$2}"
   [[ "${3:-}" == path ]] && value="${value/#\~/$HOME}"
   echo "$value"
@@ -29,12 +30,13 @@ cache_dir="$(option cache "${XDG_CACHE_HOME:-$HOME/.cache}/agent-baby-names" pat
 
 input="$(cat)"
 # shellcheck disable=SC2034 # The strategies that source this file read these.
-prompt="$(json_value prompt <<<"$input")" cwd="$(json_value cwd <<<"$input")" name="$(json_value name <<<"$input")"
-mkdir -p "$cache_dir" || exit 1
+prompt="" cwd="" name=""
+json_read prompt cwd name <<<"$input"
+[[ -d "$cache_dir" ]] || mkdir -p "$cache_dir" || exit 1
 
 # Lowercase words joined by hyphens, such as acme-widgets for acme_widgets.
 slug() {
-  tr '[:upper:]' '[:lower:]' <<<"$1" | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//'
+  sed -E 'y/ABCDEFGHIJKLMNOPQRSTUVWXYZ/abcdefghijklmnopqrstuvwxyz/; s/[^a-z0-9]+/-/g; s/^-+//; s/-+$//' <<<"$1"
 }
 
 ask_model() {

@@ -3,7 +3,8 @@
 # session. It does nothing outside tmux or without a name, and a tmux that fails leaves the name as it is.
 set -uo pipefail
 
-dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+dir="${BASH_SOURCE[0]%/*}"
+[[ "$dir" == /* && ! -L "${BASH_SOURCE[0]}" ]] || dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 # shellcheck source=lib/json
 source "$dir/../../lib/json"
 
