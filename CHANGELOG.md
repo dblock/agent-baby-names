@@ -2,6 +2,7 @@
 
 ## 0.2.1 (Next)
 
+- [#27](https://github.com/dblock/agent-baby-names/pull/27): Add a `branch` strategy that names a session after its Git branch - [@dblock](https://github.com/dblock).
 - Your contribution here.
 
 ## 0.2.0 (2026/11/27)
