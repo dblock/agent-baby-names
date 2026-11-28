@@ -67,6 +67,7 @@ Configuration is optional and lives in `~/.config/agent-baby-names/config.json`,
 - [`github-repo`](docs/strategies/github-repo.md) uses one of your GitHub repositories named in the prompt.
 - [`topic`](docs/strategies/topic.md) asks a model for a short topic.
 - [`prompt`](docs/strategies/prompt.md) asks a model a question that you write.
+- [`baby-name`](docs/strategies/baby-name.md) picks a baby name, such as `Olivia`, without a model.
 - [`emoji`](docs/strategies/emoji.md) adds an emoji, such as `👋 hello-world`.
 - [`directory`](docs/strategies/directory.md) uses the folder the session runs in.
 

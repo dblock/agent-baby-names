@@ -6,6 +6,7 @@ Node.js
 WSL
 awk
 babynames
+cksum
 dblock
 getpath
 gsub
