@@ -163,6 +163,19 @@ STRATEGY
   grep -qxF 'upper={"prompt":"x","cwd":"/work/my-folder","host":"","name":"my-folder"}' "$STUB_LOG"
 }
 
+@test "a custom strategy reads its input with lib/json" {
+  script "$tmp/words.sh" <<'STRATEGY'
+#!/bin/bash
+source "$AGENT_BABY_NAMES_ROOT/lib/json"
+input="$(cat)"
+[[ -z "$(json_value name <<<"$input")" ]] || exit 0
+json_value prompt <<<"$input" | tr -s '[:space:]' ' ' | cut -d' ' -f1-3
+STRATEGY
+  config "{\"strategy\": \"$tmp/words.sh\"}"
+  run "$bin" < <(input $'fix the\nflaky "login" test')
+  [ "$output" = 'fix the flaky' ]
+}
+
 @test "a later strategy gets each strategy's own options" {
   config "{\"strategy\": [\"directory\", \"$tmp/record.sh\"], \"strategies\": {\"directory\": {\"prefix\": \"👶 \"}, \"$tmp/record.sh\": {\"n\": 1}}}"
   NAME='  \n' run "$bin" < <(input x /work/my-folder)
@@ -243,6 +256,7 @@ STRATEGY
   config '{"strategies": ["nope"]}'
   run --separate-stderr "$bin" < <(input x)
   [ "$status" -eq 1 ]
+  [ "$stderr" = "agent-baby-names: The strategies in $AGENT_BABY_NAMES_CONFIG must be an object." ]
 }
 
 @test "fails on input that is not a JSON object" {
@@ -261,12 +275,12 @@ STRATEGY
   [ ! -s "$STUB_LOG" ]
 }
 
-@test "fails without jq" {
+@test "names a session without jq" {
   [[ "$OSTYPE" != msys* && "$OSTYPE" != cygwin* ]] || skip "Git Bash copies programs instead of linking them."
   mkdir -p "$tmp/nojq"
-  ln -s "$(command -v bash)" "$tmp/nojq/bash"
-  for tool in dirname readlink; do ln -s "$(command -v "$tool")" "$tmp/nojq/$tool"; done
-  run --separate-stderr env PATH="$tmp/nojq" "$tmp/nojq/bash" "$bin" <<<'{}'
-  [ "$status" -eq 1 ]
-  [ "$stderr" = "agent-baby-names: jq is required." ]
+  for tool in bash awk basename cat dirname head readlink sed; do ln -s "$(command -v "$tool")" "$tmp/nojq/$tool"; done
+  config '{"strategy": ["directory"], "strategies": {"directory": {"prefix": "👶 "}}}'
+  run --separate-stderr env -u AGENT_BABY_NAMES_JSON PATH="$tmp/nojq" "$tmp/nojq/bash" "$bin" < <(input x /work/my-folder)
+  [ "$status" -eq 0 ]
+  [ "$output" = "👶 my-folder" ]
 }

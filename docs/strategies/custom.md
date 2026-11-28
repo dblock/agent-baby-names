@@ -13,10 +13,15 @@ A strategy is any executable. Point `strategy` to its path, and put its options 
 
 It reads `{"prompt", "cwd", "host", "name"}` JSON on standard input, where `host` is `claude` or `copilot` and `name` is the name that the strategies before it in the list gave, or empty. It receives its options as JSON in `AGENT_BABY_NAMES_OPTIONS`, and prints a new name, or nothing to keep that one. Only the first line counts. A non-zero exit status leaves the session unnamed. A strategy that finds a name usually leaves an existing one alone, and one that decorates a name, like [`emoji`](emoji.md), changes it.
 
+`AGENT_BABY_NAMES_ROOT` is the plugin's folder, so a Bash strategy can source `lib/json` there to read and write JSON whether or not jq is installed. Its `json_value` prints the value at a path of object keys, such as `json_value prompt`, `json_values` prints each element of an array, `json_compact` prints a value as compact JSON, and `json_string` prints text as a JSON string.
+
 ```sh
 #!/bin/bash
 # Names a session after the first three words of its prompt, unless it already has a name.
-jq -r 'select(.name == "") | .prompt' | tr -s '[:space:]' ' ' | cut -d' ' -f1-3
+source "$AGENT_BABY_NAMES_ROOT/lib/json"
+input="$(cat)"
+[[ -z "$(json_value name <<<"$input")" ]] || exit 0
+json_value prompt <<<"$input" | tr -s '[:space:]' ' ' | cut -d' ' -f1-3
 ```
 
 ## Examples

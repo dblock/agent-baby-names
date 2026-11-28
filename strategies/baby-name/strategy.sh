@@ -9,12 +9,14 @@
 set -uo pipefail
 
 dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+# shellcheck source=lib/json
+source "$dir/../../lib/json"
 input="$(cat)"
-[[ -z "$(jq -r '.name // empty' <<<"$input")" ]] || exit 0
+[[ -z "$(json_value name <<<"$input")" ]] || exit 0
 options="${AGENT_BABY_NAMES_OPTIONS:-}"
 [[ -n "$options" ]] || options="{}"
 
-names_file="$(jq -r '.names // empty | tostring' <<<"$options")"
+names_file="$(json_value names <<<"$options")"
 names_file="${names_file/#\~/$HOME}"
 names_file="${names_file:-$dir/names.txt}"
 [[ -f "$names_file" ]] || {
@@ -28,10 +30,11 @@ while IFS= read -r line || [[ -n "$line" ]]; do
 done <"$names_file"
 [[ ${#names[@]} -gt 0 ]] || exit 0
 
-case "$(jq -r '.pick // "random" | tostring' <<<"$options")" in
+pick="$(json_value pick <<<"$options")"
+case "${pick:-random}" in
   random) index=$(((RANDOM * 32768 + RANDOM) % ${#names[@]})) ;;
   folder)
-    cwd="$(jq -r '.cwd // empty' <<<"$input")"
+    cwd="$(json_value cwd <<<"$input")"
     [[ -n "$cwd" ]] || exit 0
     top="$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null)" || top="$cwd"
     index=$(($(printf '%s' "$top" | cksum | cut -d' ' -f1) % ${#names[@]}))

@@ -1,0 +1,68 @@
+# shellcheck shell=bash
+# JSON helpers for the plugin's scripts and for strategies written in Bash. They use jq when it is installed, and
+# lib/json.awk otherwise, so the plugin does not need jq. Each of these reads one JSON value on standard input, takes
+# the object keys of a path, or none for the whole value, and fails when the input is not exactly one JSON value:
+#   json_value key...    prints the value at the path: a string as itself, anything else as compact JSON, and nothing
+#                        when it is missing, null, or false
+#   json_values key...   like json_value, but prints each element of an array on its own line
+#   json_compact key...  prints the value at the path as compact JSON, and nothing when it is missing or null
+# json_string text prints the text as a JSON string. AGENT_BABY_NAMES_JSON set to jq or awk picks one of the two.
+
+_json_awk="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/json.awk"
+case "${AGENT_BABY_NAMES_JSON:-}" in
+  jq | awk) _json_tool="$AGENT_BABY_NAMES_JSON" ;;
+  *) if type -P jq >/dev/null; then _json_tool="jq"; else _json_tool="awk"; fi ;;
+esac
+
+_json_jq() { jq "$@"; }
+# In Git Bash on Windows, a native jq.exe ends lines with CRLF unless given --binary, and Git Bash would turn its
+# arguments that look like paths, such as /work, into Windows paths, so jq gets files on standard input instead. The
+# exported function gives strategies that run jq both fixes too.
+if [[ "$OSTYPE" == msys* || "$OSTYPE" == cygwin* ]]; then
+  jq() { MSYS2_ARG_CONV_EXCL="*" command jq -b "$@"; }
+  export -f jq
+fi
+
+# The value at the path of keys separated by \034, or null; exactly one input value, or an error.
+# shellcheck disable=SC2016 # $path is a jq variable.
+_json_get='[inputs] | if length == 1 then .[0] else error("not one JSON value") end |
+  try getpath($path | if . == "" then [] else split("\u001c") end) catch null'
+
+# Runs jq or lib/json.awk in a mode of lib/json.awk, with the path given as keys.
+_json() {
+  local mode="$1" path filter
+  shift
+  path="$(IFS=$'\034' && printf '%s' "$*")"
+  if [[ "$_json_tool" == jq ]]; then
+    case "$mode" in
+      value) filter='if . == null or . == false then empty elif type == "string" then . else tojson end' ;;
+      values) filter='if . == null or . == false then empty elif type == "array" then .[] else . end |
+        if type == "string" then . else tojson end' ;;
+      *) filter='if . == null then empty else tojson end' ;;
+    esac
+    _json_jq -nr --arg path "$path" "$_json_get | $filter"
+  elif [[ "$mode" == compact ]]; then
+    JSON_MODE="$mode" JSON_PATH="$path" LC_ALL=C awk -f "$_json_awk"
+  else
+    # lib/json.awk writes strings for printf %b, which turns its escapes into bytes.
+    local out
+    out="$(JSON_MODE="$mode" JSON_PATH="$path" LC_ALL=C awk -f "$_json_awk")" || return
+    [[ -z "$out" ]] || printf '%b\n' "$out"
+  fi
+}
+
+json_value() { _json value "$@"; }
+json_values() { _json values "$@"; }
+json_compact() { _json compact "$@"; }
+
+json_string() {
+  # Most names and folders need no escapes.
+  local plain='^[^"\\[:cntrl:]]*$'
+  if [[ "$1" =~ $plain ]]; then
+    printf '"%s"\n' "$1"
+  elif [[ "$_json_tool" == jq ]]; then
+    printf '%s' "$1" | _json_jq -Rs .
+  else
+    printf '%s\n' "$1" | JSON_MODE=string LC_ALL=C awk -f "$_json_awk"
+  fi
+}

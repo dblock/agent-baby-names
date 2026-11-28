@@ -3,7 +3,11 @@
 # session. It does nothing outside tmux or without a name, and a tmux that fails leaves the name as it is.
 set -uo pipefail
 
-name="$(jq -r '.name // empty')"
+dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+# shellcheck source=lib/json
+source "$dir/../../lib/json"
+
+name="$(json_value name)"
 [[ -n "$name" && -n "${TMUX:-}" && -n "${TMUX_PANE:-}" ]] || exit 0
 type -P tmux >/dev/null || exit 0
 tmux rename-window -t "$TMUX_PANE" -- "$name" >/dev/null 2>&1 || true

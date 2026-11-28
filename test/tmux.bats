@@ -41,7 +41,12 @@ name() {
 @test "does nothing without tmux, and a failing tmux keeps the name" {
   rm "$tmp/stubs/tmux"
   mkdir -p "$tmp/bin"
-  ln -s "$(type -P jq)" "$tmp/bin/jq"
+  local tool
+  # Wrappers rather than links, since Git Bash copies a linked program away from the DLLs it needs.
+  for tool in jq awk dirname readlink; do
+    printf '#!%s\nexec %q "$@"\n' "$BASH" "$(type -P "$tool")" >"$tmp/bin/$tool"
+    chmod +x "$tmp/bin/$tool"
+  done
   run env PATH="$tmp/bin" "$BASH" "$strategy" <<<'{"name": "hello-world"}'
   [ "$status" -eq 0 ]
   [ -z "$output" ]

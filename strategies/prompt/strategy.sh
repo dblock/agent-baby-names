@@ -13,11 +13,24 @@ source "$dir/../../lib/strategy"
 
 template="$(option template "")"
 [[ -n "$template" ]] || exit 0
-host="$(jq -r '.host // empty' <<<"$input")"
+host="$(json_value host <<<"$input")"
 
 # One pass, so a placeholder inside the prompt or the name is not replaced again.
-question="$(jq -rn --arg t "$template" --arg prompt "${prompt:0:1000}" --arg name "$name" --arg cwd "$cwd" \
-  --arg host "$host" '{$prompt, $name, $cwd, $host} as $v | $t | gsub("\\{(?<k>prompt|name|cwd|host)\\}"; $v[.k])')"
+question=""
+rest="$template"
+while [[ "$rest" == *"{"* ]]; do
+  question+="${rest%%\{*}"
+  rest="${rest#*\{}"
+  case "$rest" in
+    "prompt}"*) question+="${prompt:0:1000}" ;;
+    "name}"*) question+="$name" ;;
+    "cwd}"*) question+="$cwd" ;;
+    "host}"*) question+="$host" ;;
+    *) question+="{" && continue ;;
+  esac
+  rest="${rest#*\}}"
+done
+question+="$rest"
 reply="$(ask_model "$question" | head -1)"
 # Trim spaces and the quotes or backticks that models put around an answer, and keep at most 80 characters.
 reply="$(sed -E 's/^[[:space:]"`'\'']+//; s/[[:space:]"`'\'']+$//' <<<"$reply")"

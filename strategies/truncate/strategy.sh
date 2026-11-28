@@ -9,22 +9,24 @@
 #   ellipsis  the text that ends a shortened name (default …)
 set -uo pipefail
 
+dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+# shellcheck source=lib/json
+source "$dir/../../lib/json"
+
 input="$(cat)"
-[[ -n "$(jq -r '.name // empty' <<<"$input")" ]] || exit 0
+[[ -n "$(json_value name <<<"$input")" ]] || exit 0
 options="${AGENT_BABY_NAMES_OPTIONS:-}"
 [[ -n "$options" ]] || options="{}"
 
-jq -e '(.length // 40) as $n | $n | type == "number" and . == floor and . > ((($options.ellipsis // "…") | tostring) | length)' \
-  --argjson options "$options" <<<"$options" >/dev/null || {
+length="$(json_compact length <<<"$options")"
+[[ -n "$length" && "$length" != false ]] || length=40
+ellipsis="$(json_compact ellipsis <<<"$options")"
+if [[ -z "$ellipsis" || "$ellipsis" == false ]]; then ellipsis="…"; else ellipsis="$(json_value ellipsis <<<"$options")"; fi
+name="$(json_value name <<<"$input")"
+
+result="$(NAME="$name" LENGTH="$length" ELLIPSIS="$ellipsis" LC_ALL=C awk -f "$dir/truncate.awk")" || {
   echo "truncate: length must be a whole number longer than the ellipsis." >&2
   exit 1
 }
 
-jq -nr --argjson input "$input" --argjson options "$options" '
-  ($options.length // 40) as $n | ($options.ellipsis // "…" | tostring) as $e |
-  $input.name | [splits("\\s+")] | map(select(. != "")) | join(" ") |
-  if length <= $n then . else
-    .[:($n - ($e | length))] as $head | ($head | explode) as $c |
-    ([range(($c | length) / 2 | ceil; $c | length) | select([$c[.]] | inside([32, 45, 95, 47]))] | last) as $i |
-    (if $i == null then $head else $head[:$i] end | sub("[\\s_/:,.-]+$"; "")) + $e
-  end'
+echo "$result"

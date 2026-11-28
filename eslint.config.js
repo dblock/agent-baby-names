@@ -30,7 +30,7 @@ export default [
       "markdown-preferences/no-heading-trailing-punctuation": "error",
       "markdown-preferences/heading-casing": ["error", {
         style: "Title Case",
-        preserveWords: ["Bats", "Claude", "CLI", "Copilot", "ESLint", "GitHub", "ShellCheck"],
+        preserveWords: ["Bats", "Claude", "CLI", "Copilot", "ESLint", "GitHub", "JSON", "ShellCheck"],
       }],
       "paragraph/wrap": ["error", { width: "nowrap" }],
       // Offline link checks only; no-dead-urls would need the network.
