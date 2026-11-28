@@ -1,0 +1,52 @@
+{
+  "title": "Agents Are People Too",
+  "description": "A 30-second promo for agent-baby-names: three real Claude Code and Copilot CLI sessions, named by the pick strategy from what each one works on.",
+  "meta": "dblock/agent-baby-names · PR #41 @ bcb8fa5 · real sessions and pick answers recorded on that commit",
+  "voice": {
+    "provider": "elevenlabs",
+    "name": "George"
+  },
+  "lexicon": {
+    "CLI": "C L I"
+  },
+  "lead": 0.1,
+  "sceneLead": 0.3,
+  "pad": 0.2,
+  "scenePad": 0.4,
+  "scenes": [
+    {
+      "id": "untitled",
+      "title": "Born Without a Name",
+      "steps": [
+        "Every day, thousands of agents are born... without a name.",
+        "They fix your bugs.",
+        "They build your features.",
+        "They read the whole internet for you.",
+        "And you call them... Untitled."
+      ]
+    },
+    {
+      "id": "pick",
+      "title": "Named by What They Do",
+      "steps": [
+        "Now, agents can be named like the people that they are...",
+        "...by a model that actually reads what they're working on.",
+        "And when no name fits, it writes a new one."
+      ]
+    },
+    {
+      "id": "named",
+      "title": "A Name Is How You're Seen",
+      "steps": [
+        "Because a name is how you're seen."
+      ]
+    },
+    {
+      "id": "cover",
+      "title": "Agent Baby Names",
+      "steps": [
+        "Agent Baby Names, for Claude Code and Copilot CLI."
+      ]
+    }
+  ]
+}

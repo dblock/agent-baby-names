@@ -6,6 +6,10 @@
 
 A plugin for Claude Code and GitHub Copilot CLI that names each new session after the project it works on, such as `📧 gmail-toggle`, using a naming strategy you can choose or write yourself. Read the [introductory blog post](https://code.dblock.org/2026/11/27/naming-claude-code-and-copilot-sessions-after-their-project.html) for the story behind it.
 
+<https://github.com/user-attachments/assets/9a372d70-9a9e-41f0-8807-adb266d7e747>
+
+<sub>Agents Are People Too: three real sessions named by the `pick` strategy. See [promo](promo/README.md) for how it was made.</sub>
+
 ## Installation
 
 The plugin needs only Bash, and uses [jq](https://jqlang.org/) to read JSON when it is installed. On Windows it runs in Git Bash, which comes with [Git for Windows](https://gitforwindows.org/); GitHub Copilot CLI runs hooks with the first `bash` on `PATH`, so set `COPILOT_BASH_PATH` to Git Bash's `bash.exe` if the WSL `bash` comes first. It is listed in the [dblock marketplace](https://github.com/dblock/agent-marketplace), which you add once.

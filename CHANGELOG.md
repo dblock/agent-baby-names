@@ -17,6 +17,7 @@
 - [#39](https://github.com/dblock/agent-baby-names/pull/39): Add `npm run benchmark` and make the hook about a third faster, with fewer jq and awk calls and processes - [@dblock](https://github.com/dblock).
 - [#40](https://github.com/dblock/agent-baby-names/pull/40): Sort the built-in strategies in the README alphabetically - [@dblock](https://github.com/dblock).
 - [#41](https://github.com/dblock/agent-baby-names/pull/41): Ask `pick`'s question with the strategy that gave each candidate, so that the small model picks the branch or issue that a prompt is about rather than the repository, and writes a title when none fits rather than answering a bare 0 - [@dblock](https://github.com/dblock).
+- [#42](https://github.com/dblock/agent-baby-names/pull/42): Add a 30-second promo video to the README, with its sources in `promo` - [@dblock](https://github.com/dblock).
 - Your contribution here.
 
 ## 0.2.0 (2026/11/27)

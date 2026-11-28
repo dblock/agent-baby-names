@@ -1,0 +1,47 @@
+1
+00:00:00,300 --> 00:00:03,144
+Every day, thousands of agents are born...
+
+2
+00:00:03,144 --> 00:00:04,160
+without a name.
+
+3
+00:00:04,467 --> 00:00:05,798
+They fix your bugs.
+
+4
+00:00:06,100 --> 00:00:07,560
+They build your features.
+
+5
+00:00:07,867 --> 00:00:09,755
+They read the whole internet for you.
+
+6
+00:00:10,067 --> 00:00:11,536
+And you call them...
+
+7
+00:00:11,536 --> 00:00:12,198
+Untitled.
+
+8
+00:00:12,900 --> 00:00:15,859
+Now, agents can be named like the people that they are...
+
+9
+00:00:16,167 --> 00:00:19,835
+by a model that actually reads what they're working on.
+
+10
+00:00:20,167 --> 00:00:22,551
+And when no name fits, it writes a new one.
+
+11
+00:00:23,267 --> 00:00:25,217
+Because a name is how you're seen.
+
+12
+00:00:25,933 --> 00:00:29,848
+Agent Baby Names, for Claude Code and Copilot CLI.
