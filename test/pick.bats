@@ -38,11 +38,13 @@ name() {
 
 @test "the model picks a candidate by its number" {
   [ "$(name "fix the login")" = "two" ]
-  [ "$(cat "$STUB_LOG")" = 'Pick the best session title for this request: "fix the login". Working directory: /work. Candidates:
-1. one
-2. two
-3. three
-Answer with the number of the best candidate, or with 0 and a new title of 2 to 4 lowercase words joined by hyphens if none fits. Output only the answer.
+  [ "$(cat "$STUB_LOG")" = 'Pick a session title for the request below from these candidates:
+1. one (the one)
+2. two (the two)
+3. three (the three)
+A candidate fits only when it names what the request is about: a repository fits only a request about the whole project. Answer with the number of the candidate that fits, or, when none does, with 0, a space, and a new title of 2 to 4 lowercase words joined by hyphens, such as "0 plan-weekend-trip". Output only the answer, with no explanation.
+Request: "fix the login"
+Working directory: /work
 --' ]
 }
 
@@ -50,7 +52,7 @@ Answer with the number of the best candidate, or with 0 and a new title of 2 to 
   [ "$(REPLY='0 Fix Login Flow' name "fix the login")" = "fix-login-flow" ]
   [ "$(REPLY='0: fix-login' name "fix the login")" = "fix-login" ]
   [ "$(REPLY='0 fix-login' name "fix the login" '{"write": false}')" = "one" ]
-  grep -qx 'Answer with the number of the best candidate. Output only the answer.' "$STUB_LOG"
+  grep -qx 'Answer with the number of the candidate that fits best. Output only the answer, with no explanation.' "$STUB_LOG"
 }
 
 @test "an answer that names no candidate, or none, picks the first" {
@@ -66,15 +68,15 @@ Answer with the number of the best candidate, or with 0 and a new title of 2 to 
   AGENT_BABY_NAMES_STRATEGIES="$(jq -cn --arg two "$tmp/two" '{($two): {name: "second"}}')" name "fix the login" >/dev/null
   grep -qF "two picking=1 options={\"name\":\"second\"} input={\"prompt\":\"fix the login\",\"cwd\":\"/work\"" "$tmp/ran"
   grep -qF "one picking=1 options={} input=" "$tmp/ran"
-  grep -qx '2. second' "$STUB_LOG"
+  grep -qx '2. second (the two)' "$STUB_LOG"
 }
 
-@test "empty, repeated, and failing candidates are left out" {
+@test "empty, repeated, and failing candidates are left out, and each keeps its strategy" {
   script "$tmp/fails" <<<$'#!/bin/bash\necho failed\nexit 3'
   AGENT_BABY_NAMES_STRATEGIES="$(jq -cn --arg three "$tmp/three" '{($three): {name: "one"}}')" \
     from="[\"$tmp/empty\", \"$tmp/fails\", \"$tmp/one\", \"$tmp/three\", \"$tmp/two\"]" REPLY=2 run name "fix the login"
   [ "$output" = "two" ]
-  [ "$(grep -c '^[0-9]\. ' "$STUB_LOG")" = 2 ]
+  [ "$(grep '^[0-9]\. ' "$STUB_LOG")" = $'1. one (the one)\n2. two (the two)' ]
 }
 
 @test "one candidate without write, or no prompt, asks nothing" {
@@ -90,7 +92,10 @@ Answer with the number of the best candidate, or with 0 and a new title of 2 to 
 @test "without candidates the model writes a title" {
   from="[\"$tmp/empty\"]"
   [ "$(REPLY='0 login-flow' name "fix the login")" = "login-flow" ]
-  grep -qF 'Working directory: /work. Answer with 0 and a title of 2 to 4 lowercase words joined by hyphens.' "$STUB_LOG"
+  [ "$(cat "$STUB_LOG")" = 'Write a session title for the request below: answer with 0, a space, and a title of 2 to 4 lowercase words joined by hyphens, such as "0 plan-weekend-trip". Output only the answer, with no explanation.
+Request: "fix the login"
+Working directory: /work
+--' ]
 }
 
 @test "keeps a name it is given, and never picks inside pick" {
@@ -116,9 +121,7 @@ Answer with the number of the best candidate, or with 0 and a new title of 2 to 
     AGENT_BABY_NAMES_OPTIONS="$(jq -cn --arg cache "$tmp/strategy-cache" --arg ask "$tmp/ask" '{cache: $cache, ask: $ask}')" \
       "$strategy" >"$tmp/output"
   [ "$(cat "$tmp/output")" = "fix-login" ]
-  grep -qx '1. hello-world' "$STUB_LOG"
-  grep -qx '2. fix-login' "$STUB_LOG"
-  [ "$(grep -c '^[0-9]\. ' "$STUB_LOG")" = 2 ]
+  [ "$(grep '^[0-9]\. ' "$STUB_LOG")" = $'1. hello-world (the repo)\n2. fix-login (the branch)' ]
 }
 
 @test "runs from the core with each strategy's options, before emoji" {

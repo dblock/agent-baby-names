@@ -1,6 +1,6 @@
 # Pick
 
-`pick` runs other strategies and asks the host's small model which of their names fits the prompt best, or, when none does, to write a short topic, all with one question. It names "fix the login redirect" in `~/source/hello-world` on branch `dblock/fix-login` `fix-login` rather than `hello-world`, and "plan a weekend in Lisbon" in the same checkout `lisbon-weekend-trip`.
+`pick` runs other strategies and asks the host's small model which of their names fits the prompt best, or, when none does, to write a short topic, all with one question. It names "fix the login redirect" in `~/source/hello-world` on branch `dblock/fix-login` `fix-login` rather than `hello-world`, and "plan a weekend in Lisbon" in the same checkout `plan-lisbon-weekend`.
 
 ```json
 {
@@ -8,7 +8,7 @@
 }
 ```
 
-The strategies in `from` run at the same time, each with its own options under `strategies` and an empty name, and give the candidates; empty and repeated names, and those of strategies that fail, are left out. The model gets the first 1000 characters of the prompt, the folder, and the numbered candidates, and answers with the number of one, which names the session as that strategy gave it, or with `0` and a title of two to four lowercase words joined by hyphens. An answer that is neither, or no answer, picks the first candidate, so `from` lists them in the order to fall back in.
+The strategies in `from` run at the same time, each with its own options under `strategies` and an empty name, and give the candidates; empty and repeated names, and those of strategies that fail, are left out. The model gets the first 1000 characters of the prompt, the folder, and the numbered candidates, each with the strategy that gave it, and answers with the number of one, which names the session as that strategy gave it, or with `0` and a title of two to four lowercase words joined by hyphens. A candidate fits only when it names what the prompt is about, and a repository only a prompt about the whole project, so a repository or a branch left from other work doesn't name an unrelated prompt. An answer that is neither, or no answer, picks the first candidate, so `from` lists them in the order to fall back in.
 
 Without a prompt, `pick` names the session after the first candidate without asking, and with `write` set to `false` and only one candidate it asks nothing either. A session that already has a name is left alone, and `from` cannot include `pick`. The default candidates ask no model, so naming a session asks the model once, as [`topic`](topic.md) does; a strategy in `from` that asks a model, such as `topic` or [`prompt`](prompt.md), asks it too.
 
@@ -30,6 +30,6 @@ The model picks each name, so yours may differ. These sessions run in `~/source/
 | ------------------------------ | ------------------------------ | ------------------------- |
 | "fix the login redirect"       | `hello-world`, `fix-login`     | `fix-login`               |
 | "add a README to hello-world"  | `hello-world`, `fix-login`     | `hello-world`             |
-| "plan a weekend in Lisbon"     | `hello-world`, `fix-login`     | `lisbon-weekend-trip`     |
+| "plan a weekend in Lisbon"     | `hello-world`, `fix-login`     | `plan-lisbon-weekend`     |
 | "look at #26" in a GitHub repo | adds `#26 Update dependencies` | `#26 Update dependencies` |
 | An empty prompt                | `hello-world`, `fix-login`     | `hello-world`             |

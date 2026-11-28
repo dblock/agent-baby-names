@@ -36,6 +36,7 @@ all_options="${AGENT_BABY_NAMES_STRATEGIES:-}"
 
 executables=()
 candidate_options=()
+sources=()
 # shellcheck disable=SC2119 # json_values without keys reads each element of the whole list.
 while IFS= read -r strategy; do
   [[ "$strategy" != pick ]] || fail "from cannot include pick."
@@ -44,6 +45,7 @@ while IFS= read -r strategy; do
   [[ "$strategy_options" == "{"* ]] || strategy_options="{}"
   executables+=("$executable")
   candidate_options+=("$strategy_options")
+  sources+=("${strategy##*/}")
 done < <(json_values <<<"$from")
 
 # Each candidate's name, from the strategies run at the same time; one that fails gives none.
@@ -55,6 +57,7 @@ for ((i = 0; i < ${#executables[@]}; i++)); do
 done
 wait
 candidates=()
+candidate_sources=()
 for ((i = 0; i < ${#executables[@]}; i++)); do
   candidate="$(cat "$work/$i")"
   [[ -n "$candidate" ]] || continue
@@ -62,6 +65,7 @@ for ((i = 0; i < ${#executables[@]}; i++)); do
     [[ "$seen" != "$candidate" ]] || continue 2
   done
   candidates+=("$candidate")
+  candidate_sources+=("${sources[$i]}")
 done
 count=${#candidates[@]}
 first="${candidates[0]:-}"
@@ -71,19 +75,27 @@ if [[ -z "$prompt" ]] || [[ "$write" == false && $count -le 1 ]]; then
   exit 0
 fi
 
-question="Pick the best session title for this request: \"${prompt:0:1000}\". Working directory: $cwd."
+# The candidates come first, each with the strategy that gave it, and the request last, and only a new title has an
+# example: without the strategies, Haiku often picks the repository for a request about a branch, and with "0 and a new
+# title" alone, or an example number, it often answers a bare 0 or the branch, whatever the request is about.
+format="Output only the answer, with no explanation."
 if [[ $count -gt 0 ]]; then
-  question+=" Candidates:"
+  question="Pick a session title for the request below from these candidates:"
   for ((i = 0; i < count; i++)); do
-    question+=$'\n'"$((i + 1)). ${candidates[$i]}"
+    question+=$'\n'"$((i + 1)). ${candidates[$i]} (the ${candidate_sources[$i]})"
   done
-  question+=$'\n'"Answer with the number of the best candidate"
-  [[ "$write" == false ]] ||
-    question+=", or with 0 and a new title of 2 to 4 lowercase words joined by hyphens if none fits"
-  question+=". Output only the answer."
+  if [[ "$write" == false ]]; then
+    question+=$'\n'"Answer with the number of the candidate that fits best. $format"
+  else
+    question+=$'\n'"A candidate fits only when it names what the request is about: a repository fits only a request about the whole project."
+    question+=" Answer with the number of the candidate that fits, or, when none does, with 0, a space, and a new title"
+    question+=" of 2 to 4 lowercase words joined by hyphens, such as \"0 plan-weekend-trip\". $format"
+  fi
 else
-  question+=" Answer with 0 and a title of 2 to 4 lowercase words joined by hyphens. Output only the answer."
+  question="Write a session title for the request below: answer with 0, a space, and a title of 2 to 4 lowercase words"
+  question+=" joined by hyphens, such as \"0 plan-weekend-trip\". $format"
 fi
+question+=$'\n'"Request: \"${prompt:0:1000}\""$'\n'"Working directory: $cwd"
 
 reply="$(ask_model "$question")"
 reply="$(head -1 <<<"$reply")"
