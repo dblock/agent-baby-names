@@ -73,6 +73,7 @@ Configuration is optional and lives in `~/.config/agent-baby-names/config.json`,
 - [`format`](docs/strategies/format.md) rewrites the name with a template, such as `{repo}: {name}`.
 - [`truncate`](docs/strategies/truncate.md) shortens a long name, with an ellipsis.
 - [`emoji`](docs/strategies/emoji.md) adds an emoji, such as `👋 hello-world`.
+- [`unique`](docs/strategies/unique.md) numbers a name given to another session recently, such as `hello-world-2`.
 - [`directory`](docs/strategies/directory.md) uses the folder the session runs in.
 
 ## Contributing
