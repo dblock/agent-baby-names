@@ -61,22 +61,22 @@ Configuration is optional and lives in `~/.config/agent-baby-names/config.json`,
 
 ### Built-in Strategies
 
-- [`repo`](docs/strategies/repo.md) uses the repository the session runs in.
+- [`baby-name`](docs/strategies/baby-name.md) picks a baby name, such as `Olivia`, without a model.
 - [`branch`](docs/strategies/branch.md) uses the Git branch the session runs on.
+- [`directory`](docs/strategies/directory.md) uses the folder the session runs in.
+- [`emoji`](docs/strategies/emoji.md) adds an emoji, such as `👋 hello-world`.
+- [`format`](docs/strategies/format.md) rewrites the name with a template, such as `{repo}: {name}`.
 - [`git-clone`](docs/strategies/git-clone.md) uses a checkout named in the prompt, else the current one.
 - [`github-repo`](docs/strategies/github-repo.md) uses one of your GitHub repositories named in the prompt.
 - [`issue`](docs/strategies/issue.md) uses a GitHub issue or pull request named in the prompt.
-- [`topic`](docs/strategies/topic.md) asks a model for a short topic.
-- [`prompt`](docs/strategies/prompt.md) asks a model a question that you write.
 - [`pick`](docs/strategies/pick.md) asks a model to pick the best name that other strategies give, or to write a topic.
+- [`prompt`](docs/strategies/prompt.md) asks a model a question that you write.
+- [`repo`](docs/strategies/repo.md) uses the repository the session runs in.
 - [`rules`](docs/strategies/rules.md) uses the first of your rules that matches the prompt or folder.
-- [`baby-name`](docs/strategies/baby-name.md) picks a baby name, such as `Olivia`, without a model.
-- [`format`](docs/strategies/format.md) rewrites the name with a template, such as `{repo}: {name}`.
-- [`truncate`](docs/strategies/truncate.md) shortens a long name, with an ellipsis.
-- [`emoji`](docs/strategies/emoji.md) adds an emoji, such as `👋 hello-world`.
-- [`unique`](docs/strategies/unique.md) numbers a name given to another session recently, such as `hello-world-2`.
 - [`tmux`](docs/strategies/tmux.md) renames the tmux window after the session.
-- [`directory`](docs/strategies/directory.md) uses the folder the session runs in.
+- [`topic`](docs/strategies/topic.md) asks a model for a short topic.
+- [`truncate`](docs/strategies/truncate.md) shortens a long name, with an ellipsis.
+- [`unique`](docs/strategies/unique.md) numbers a name given to another session recently, such as `hello-world-2`.
 
 ## Contributing
 
