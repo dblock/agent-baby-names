@@ -6,6 +6,7 @@
 - [#28](https://github.com/dblock/agent-baby-names/pull/28): Add a `baby-name` strategy that names a session with a baby name from a list, without a model - [@dblock](https://github.com/dblock).
 - [#29](https://github.com/dblock/agent-baby-names/pull/29): Add an `issue` strategy that names a session after a GitHub issue or pull request that its prompt mentions - [@dblock](https://github.com/dblock).
 - [#30](https://github.com/dblock/agent-baby-names/pull/30): Add a `rules` strategy that names a session with the first configured rule that matches its prompt or folder - [@dblock](https://github.com/dblock).
+- [#31](https://github.com/dblock/agent-baby-names/pull/31): Add a `format` strategy that rewrites the name with a template of the name, repository, branch, folder, host, and date - [@dblock](https://github.com/dblock).
 - Your contribution here.
 
 ## 0.2.0 (2026/11/27)
