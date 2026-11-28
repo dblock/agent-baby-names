@@ -71,6 +71,7 @@ Configuration is optional and lives in `~/.config/agent-baby-names/config.json`,
 - [`rules`](docs/strategies/rules.md) uses the first of your rules that matches the prompt or folder.
 - [`baby-name`](docs/strategies/baby-name.md) picks a baby name, such as `Olivia`, without a model.
 - [`format`](docs/strategies/format.md) rewrites the name with a template, such as `{repo}: {name}`.
+- [`truncate`](docs/strategies/truncate.md) shortens a long name, with an ellipsis.
 - [`emoji`](docs/strategies/emoji.md) adds an emoji, such as `👋 hello-world`.
 - [`directory`](docs/strategies/directory.md) uses the folder the session runs in.
 
