@@ -62,6 +62,7 @@ Configuration is optional and lives in `~/.config/agent-baby-names/config.json`,
 ### Built-in Strategies
 
 - [`repo`](docs/strategies/repo.md) uses the repository the session runs in.
+- [`branch`](docs/strategies/branch.md) uses the Git branch the session runs on.
 - [`git-clone`](docs/strategies/git-clone.md) uses a checkout named in the prompt, else the current one.
 - [`github-repo`](docs/strategies/github-repo.md) uses one of your GitHub repositories named in the prompt.
 - [`topic`](docs/strategies/topic.md) asks a model for a short topic.
