@@ -29,4 +29,4 @@ With that script saved as `~/bin/name-session`:
 | "fix the flaky login test" | `hello-world` | `hello-world`   |
 | An empty prompt            | none          | none            |
 
-See the [directory strategy](../../strategies/directory/strategy.sh) for an example that reads its options.
+See the [directory strategy](../../strategies/directory/strategy.sh) for an example that reads its options, and [Recipes](../recipes.md) for more strategies, such as one in Python.

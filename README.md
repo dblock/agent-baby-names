@@ -57,7 +57,7 @@ Configuration is optional and lives in `~/.config/agent-baby-names/config.json`,
 }
 ```
 
-`strategy` is a strategy or a list of strategies, each the name of a built-in strategy below or the path to [your own strategy](docs/strategies/custom.md), any executable that prints a name. The strategies run in order, and each one gets the name so far and keeps it or changes it, so this example names a session after a checkout in `~/code` that the prompt mentions or that it runs in, else a topic, and then puts an emoji before the name. `strategies` holds each strategy's options under its name.
+`strategy` is a strategy or a list of strategies, each the name of a built-in strategy below or the path to [your own strategy](docs/strategies/custom.md), any executable that prints a name. The strategies run in order, and each one gets the name so far and keeps it or changes it, so this example names a session after a checkout in `~/code` that the prompt mentions or that it runs in, else a topic, and then puts an emoji before the name. `strategies` holds each strategy's options under its name. See [Recipes](docs/recipes.md) for more combinations.
 
 ### Built-in Strategies
 
