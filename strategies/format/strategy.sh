@@ -9,24 +9,29 @@
 #   template  the template (default "{name}")
 set -uo pipefail
 
+dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+# shellcheck source=lib/json
+source "$dir/../../lib/json"
+
 input="$(cat)"
-name="$(jq -r '.name // empty' <<<"$input")"
+name="$(json_value name <<<"$input")"
 [[ -n "$name" ]] || exit 0
-cwd="$(jq -r '.cwd // empty' <<<"$input")"
+cwd="$(json_value cwd <<<"$input")"
 options="${AGENT_BABY_NAMES_OPTIONS:-}"
 [[ -n "$options" ]] || options="{}"
-template="$(jq -r '.template // "{name}" | tostring' <<<"$options")"
+template="$(json_value template <<<"$options")"
+[[ -n "$template" ]] || template="{name}"
 
 value() {
   case "$1" in
-    repo) jq -c '.name = ""' <<<"$input" | "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../repo/strategy.sh" ;;
+    repo) printf '{"cwd":%s,"name":""}\n' "$(json_string "$cwd")" | "$dir/../repo/strategy.sh" ;;
     branch)
       [[ -n "$cwd" && -d "$cwd" ]] || return 0
       local branch
       branch="$(git -C "$cwd" symbolic-ref --quiet --short HEAD 2>/dev/null)" && echo "${branch##*/}"
       ;;
     folder) [[ -z "$cwd" || "$cwd" == / ]] || basename "$cwd" ;;
-    host) jq -r '.host // empty' <<<"$input" ;;
+    host) json_value host <<<"$input" ;;
     date) date +%Y-%m-%d ;;
   esac
 }

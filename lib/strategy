@@ -9,14 +9,17 @@
 #          (default haiku in Claude Code and claude-haiku-4.5 in GitHub Copilot CLI)
 
 lib_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/json
+source "$lib_dir/json"
 
 options="${AGENT_BABY_NAMES_OPTIONS:-}"
 [[ -n "$options" ]] || options="{}"
 
 # Prints an option, given its name or a dotted path such as model.claude, else the default.
 option() {
-  local value
-  value="$(jq -r --arg k "$1" 'getpath($k | split(".")) // empty | tostring' <<<"$options" 2>/dev/null)"
+  local value keys
+  IFS=. read -ra keys <<<"$1"
+  value="$(json_value "${keys[@]}" <<<"$options" 2>/dev/null)"
   value="${value:-$2}"
   [[ "${3:-}" == path ]] && value="${value/#\~/$HOME}"
   echo "$value"
@@ -26,8 +29,7 @@ cache_dir="$(option cache "${XDG_CACHE_HOME:-$HOME/.cache}/agent-baby-names" pat
 
 input="$(cat)"
 # shellcheck disable=SC2034 # The strategies that source this file read these.
-prompt="$(jq -r '.prompt // empty' <<<"$input")" cwd="$(jq -r '.cwd // empty' <<<"$input")" \
-  name="$(jq -r '.name // empty' <<<"$input")"
+prompt="$(json_value prompt <<<"$input")" cwd="$(json_value cwd <<<"$input")" name="$(json_value name <<<"$input")"
 mkdir -p "$cache_dir" || exit 1
 
 # Lowercase words joined by hyphens, such as acme-widgets for acme_widgets.

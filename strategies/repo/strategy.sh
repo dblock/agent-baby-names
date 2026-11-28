@@ -6,9 +6,13 @@
 # is left as it is.
 set -uo pipefail
 
+dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+# shellcheck source=lib/json
+source "$dir/../../lib/json"
+
 input="$(cat)"
-[[ -z "$(jq -r '.name // empty' <<<"$input")" ]] || exit 0
-cwd="$(jq -r '.cwd // empty' <<<"$input")"
+[[ -z "$(json_value name <<<"$input")" ]] || exit 0
+cwd="$(json_value cwd <<<"$input")"
 [[ -n "$cwd" && -d "$cwd" ]] || exit 0
 
 top="$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null)" || top="$cwd"

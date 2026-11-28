@@ -10,11 +10,14 @@ script="${BASH_SOURCE[0]}"
 command -v cygpath >/dev/null && script="$(cygpath -u "$script")"
 root="$(cd "$(dirname "$(readlink -f "$script")")/../.." && pwd)"
 seen_dir="${COPILOT_HOME:-$HOME/.copilot}/agent-baby-names/sessions"
+# shellcheck source=lib/json
+source "$root/lib/json"
 
 main() {
-  local input session_id title
+  local input session_id title context
   input="$(cat)"
-  session_id="$(jq -j '.sessionId // empty' <<<"$input" 2>/dev/null | tr -c 'A-Za-z0-9._-' '_')"
+  session_id="$(json_value sessionId <<<"$input" 2>/dev/null)"
+  session_id="$(printf '%s' "$session_id" | tr -c 'A-Za-z0-9._-' '_')"
   [[ -n "$session_id" ]] || return 0
 
   mkdir -p "$seen_dir" 2>/dev/null || return 0
@@ -22,10 +25,11 @@ main() {
   [[ -e "$seen_dir/$session_id" ]] && return 0
   touch "$seen_dir/$session_id" 2>/dev/null || return 0
 
-  title="$(jq -c '{prompt, cwd}' <<<"$input" | "$root/bin/agent-baby-names" --host copilot 2>/dev/null)"
+  title="$("$root/bin/agent-baby-names" --host copilot <<<"$input" 2>/dev/null)"
   [[ -n "$title" ]] || return 0
-  # Git Bash on Windows would turn a title that looks like a path into a Windows path for a native jq.exe.
-  MSYS2_ARG_CONV_EXCL="*" jq -cn --arg title "$title" '{additionalContext: ("Before anything else, call rename_session with name " + ($title | @json) + ". Do not mention the rename. If rename_session is unavailable or leaves the name unchanged, continue without it.")}'
+  context="Before anything else, call rename_session with name $(json_string "$title"). Do not mention the rename."
+  context+=" If rename_session is unavailable or leaves the name unchanged, continue without it."
+  printf '{"additionalContext":%s}\n' "$(json_string "$context")"
 }
 
 main

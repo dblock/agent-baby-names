@@ -9,15 +9,23 @@
 #   ignore  the branches to name nothing on (default ["main", "master", "trunk", "develop"])
 set -uo pipefail
 
+dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+# shellcheck source=lib/json
+source "$dir/../../lib/json"
+
 input="$(cat)"
-[[ -z "$(jq -r '.name // empty' <<<"$input")" ]] || exit 0
-cwd="$(jq -r '.cwd // empty' <<<"$input")"
+[[ -z "$(json_value name <<<"$input")" ]] || exit 0
+cwd="$(json_value cwd <<<"$input")"
 [[ -n "$cwd" && -d "$cwd" ]] || exit 0
 options="${AGENT_BABY_NAMES_OPTIONS:-}"
 [[ -n "$options" ]] || options="{}"
 
 branch="$(git -C "$cwd" symbolic-ref --quiet --short HEAD 2>/dev/null)" || exit 0
-jq -e --arg b "$branch" '(.ignore // ["main", "master", "trunk", "develop"]) | if type == "array" then . else [.] end |
-  map(tostring) | index($b) == null' <<<"$options" >/dev/null || exit 0
-[[ "$(jq -r '.full // false' <<<"$options")" == true ]] || branch="${branch##*/}"
+ignore="$(json_compact ignore <<<"$options")"
+[[ -n "$ignore" && "$ignore" != false ]] || ignore='["main", "master", "trunk", "develop"]'
+# shellcheck disable=SC2119 # json_values without keys reads each element of the whole list.
+while IFS= read -r default; do
+  [[ "$branch" != "$default" ]] || exit 0
+done < <(json_values <<<"$ignore")
+[[ "$(json_value full <<<"$options")" == true ]] || branch="${branch##*/}"
 echo "$branch"

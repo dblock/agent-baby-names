@@ -14,14 +14,16 @@ concurrency:
 
 jobs:
   test:
-    name: Test (${{ matrix.entry.os }})
+    name: Test (${{ matrix.entry.os }}, ${{ matrix.entry.test }})
     runs-on: ${{ matrix.entry.os }}
     strategy:
       fail-fast: false
       matrix:
         entry:
           - { os: ubuntu-24.04, test: test }
+          - { os: ubuntu-24.04, test: 'test:awk' }
           - { os: macos-15, test: test }
+          - { os: macos-15, test: 'test:awk' }
           - { os: windows-2025, test: 'coverage:windows' }
     defaults:
       run:

@@ -4,7 +4,7 @@ Read [DESIGN](DESIGN.md) for the intended behavior before changing it.
 
 ## Setup and Validation
 
-The plugin itself needs only Bash, [jq](https://jqlang.org/), and Git. Development uses Node.js (the version in `.nvmrc`) for the test and lint tools, which install from `package-lock.json`, plus [ShellCheck](https://www.shellcheck.net/) on your `PATH` for the shell lint, such as from `brew install shellcheck`, and Claude Code to validate the plugin manifests:
+The plugin itself needs only Bash and Git, and uses [jq](https://jqlang.org/) when it is installed. Development uses Node.js (the version in `.nvmrc`) for the test and lint tools, which install from `package-lock.json`, plus [ShellCheck](https://www.shellcheck.net/) on your `PATH` for the shell lint, such as from `brew install shellcheck`, and Claude Code to validate the plugin manifests:
 
 ```sh
 npm ci
@@ -18,7 +18,7 @@ npm run lint
 npm run package
 ```
 
-- `npm test` runs the [Bats](https://github.com/bats-core/bats-core) tests.
+- `npm test` runs the [Bats](https://github.com/bats-core/bats-core) tests, which need jq, and `npm run test:awk` runs them with `AGENT_BABY_NAMES_JSON=awk`, which makes `lib/json` use its awk parser instead of jq. `test/json.bats` checks `lib/json` with jq and with each awk it finds, such as gawk, mawk, and BusyBox.
 - `npm run lint` runs [ShellCheck](https://www.shellcheck.net/) on the scripts and tests, [CSpell](https://cspell.org/) for spelling in the scripts and tests, which ESLint cannot parse, and [ESLint](https://eslint.org/) on the Markdown: `@eslint/markdown` and `eslint-plugin-markdown-preferences` for style and Title Case headings, `eslint-plugin-markdown-preferences-paragraph` for one-line paragraphs, `eslint-plugin-markdown-links` for missing local paths and anchors, `eslint-plugin-markdown-links-unlinked` so every page is reachable from the README, and `eslint-plugin-prose-spellcheck` for spelling, with the reviewed vocabulary in `.spellcheck.txt`, which CSpell shares through `cspell.config.yaml`. Fix misspellings and add only legitimate terms. CI installs the ShellCheck release pinned in `lint.yml`; update it when ShellCheck releases.
 - `npm run package` validates the plugin manifests with `claude plugin validate`.
 

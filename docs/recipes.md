@@ -66,7 +66,10 @@ Name a session after the first Jira or Linear ticket key in its prompt, such as 
 ```sh
 #!/bin/bash
 # Names a session after the first ticket key in its prompt, such as ABC-123, unless it already has a name.
-jq -r 'select(.name == "") | .prompt' | grep -oE '\b[A-Z][A-Z0-9]+-[0-9]+\b' | head -1
+source "$AGENT_BABY_NAMES_ROOT/lib/json"
+input="$(cat)"
+[[ -z "$(json_value name <<<"$input")" ]] || exit 0
+json_value prompt <<<"$input" | grep -oE '\b[A-Z][A-Z0-9]+-[0-9]+\b' | head -1
 ```
 
 Saved as `~/bin/ticket` and listed first, it names "fix ABC-123" `hello-world/ABC-123` with `["~/bin/ticket", "branch", "repo", "format"]` and `"{repo}/{name}"`, and leaves prompts without a key to the strategies after it.
@@ -78,7 +81,8 @@ Name a session with a random adjective and animal, such as `brave-otter`, like [
 ```sh
 #!/bin/bash
 # Names a session with a random adjective and animal, such as brave-otter, unless it already has a name.
-[[ -z "$(jq -r .name)" ]] || exit 0
+source "$AGENT_BABY_NAMES_ROOT/lib/json"
+[[ -z "$(json_value name)" ]] || exit 0
 adjectives=(brave calm eager fuzzy gentle happy jolly lucky quiet swift)
 animals=(badger crane falcon gecko heron lynx otter panda tapir wombat)
 echo "${adjectives[RANDOM % ${#adjectives[@]}]}-${animals[RANDOM % ${#animals[@]}]}"

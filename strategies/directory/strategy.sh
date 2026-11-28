@@ -7,9 +7,13 @@
 #   prefix  text to put before the name (default none)
 set -uo pipefail
 
+dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+# shellcheck source=lib/json
+source "$dir/../../lib/json"
+
 input="$(cat)"
-[[ -z "$(jq -r '.name // empty' <<<"$input")" ]] || exit 0
-cwd="$(jq -r '.cwd // empty' <<<"$input")"
+[[ -z "$(json_value name <<<"$input")" ]] || exit 0
+cwd="$(json_value cwd <<<"$input")"
 [[ -n "$cwd" && "$cwd" != / ]] || exit 0
-prefix="$(jq -r '.prefix // empty | tostring' <<<"${AGENT_BABY_NAMES_OPTIONS:-}" 2>/dev/null)"
+prefix="$(json_value prefix <<<"${AGENT_BABY_NAMES_OPTIONS:-}" 2>/dev/null)"
 echo "$prefix$(basename "$cwd")"

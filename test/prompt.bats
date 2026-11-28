@@ -36,6 +36,11 @@ asked() {
   grep -qxF 'Rename hello-world for say {name} & {host} in /work on claude.' "$STUB_LOG"
 }
 
+@test "braces that are not placeholders are kept" {
+  name x "$(jq -c '.template = "{ {x} {prompt}} {"' <<<"$options")" >/dev/null
+  grep -qxF '{ {x} x} {' "$STUB_LOG"
+}
+
 @test "only the first 1000 characters of the prompt are asked" {
   name "$(printf 'a%.0s' {1..1200})" >/dev/null
   [ "$(grep -o 'a*' "$STUB_LOG" | awk '{ print length }' | sort -n | tail -1)" = 1000 ]

@@ -12,7 +12,7 @@ dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 source "$dir/../../lib/repos"
 
 # GitHub account names only, so each is safe as an argument and in the cache file name.
-owners="$(jq -r '.owners // [] | if type == "array" then .[] else . end | tostring' <<<"$options" 2>/dev/null |
+owners="$(json_values owners <<<"$options" 2>/dev/null |
   grep -E '^[A-Za-z0-9-]+$' | tr '\n' ' ')"
 
 list_repos() {

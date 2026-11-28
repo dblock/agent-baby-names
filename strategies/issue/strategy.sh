@@ -10,10 +10,14 @@
 #   repo  true to put the repository before the number, such as "foo#26 Update dependencies" (default false)
 set -uo pipefail
 
+dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+# shellcheck source=lib/json
+source "$dir/../../lib/json"
+
 input="$(cat)"
-[[ -z "$(jq -r '.name // empty' <<<"$input")" ]] || exit 0
-prompt="$(jq -r '.prompt // empty' <<<"$input")"
-cwd="$(jq -r '.cwd // empty' <<<"$input")"
+[[ -z "$(json_value name <<<"$input")" ]] || exit 0
+prompt="$(json_value prompt <<<"$input")"
+cwd="$(json_value cwd <<<"$input")"
 options="${AGENT_BABY_NAMES_OPTIONS:-}"
 [[ -n "$options" ]] || options="{}"
 
@@ -42,7 +46,7 @@ args=()
 title="$(gh api ${args[@]+"${args[@]}"} "repos/$owner/$repo/issues/$number" --jq .title 2>/dev/null)" || exit 0
 title="$(head -1 <<<"$title")"
 [[ -n "$title" ]] || exit 0
-if [[ "$(jq -r '.repo // false' <<<"$options")" == true ]]; then
+if [[ "$(json_value repo <<<"$options")" == true ]]; then
   echo "$repo#$number $title"
 else
   echo "#$number $title"
