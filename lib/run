@@ -1,0 +1,27 @@
+# shellcheck shell=bash
+# Runs strategies, for bin/agent-baby-names and the pick strategy.
+
+_run_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# Prints the executable of a strategy, given the name of a built-in strategy or a path, or fails when there is none.
+strategy_executable() {
+  local executable
+  case "$1" in
+    */*) executable="${1/#\~/$HOME}" ;;
+    "" | *[!abcdefghijklmnopqrstuvwxyz0123456789-]*) return 1 ;;
+    *) executable="$_run_root/strategies/$1/strategy.sh" ;;
+  esac
+  [[ -f "$executable" && -x "$executable" ]] || return 1
+  echo "$executable"
+}
+
+# Runs a strategy's executable with its options, the host, and its {"prompt", "cwd", "host", "name"} input, and prints
+# the first line that it prints, trimmed of spaces, or fails with its status.
+run_strategy() {
+  local output status
+  output="$(printf '%s\n' "$4" |
+    AGENT_BABY_NAMES_OPTIONS="$2" AGENT_BABY_NAMES_HOST="$3" AGENT_BABY_NAMES_ROOT="$_run_root" "$1")"
+  status=$?
+  [[ $status -eq 0 ]] || return $status
+  head -1 <<<"$output" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//'
+}

@@ -12,6 +12,7 @@
 - [#34](https://github.com/dblock/agent-baby-names/pull/34): Add a `tmux` strategy that renames the host's tmux window after the session - [@dblock](https://github.com/dblock).
 - [#35](https://github.com/dblock/agent-baby-names/pull/35): Add recipes that combine strategies and examples of your own strategies - [@dblock](https://github.com/dblock).
 - [#37](https://github.com/dblock/agent-baby-names/pull/37): Use jq when it is installed and a built-in awk JSON parser otherwise, so the plugin no longer needs jq - [@dblock](https://github.com/dblock).
+- [#38](https://github.com/dblock/agent-baby-names/pull/38): Add a `pick` strategy that asks a model to pick the best name that other strategies give, or to write a topic - [@dblock](https://github.com/dblock).
 - Your contribution here.
 
 ## 0.2.0 (2026/11/27)

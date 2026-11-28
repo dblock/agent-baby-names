@@ -68,6 +68,7 @@ Configuration is optional and lives in `~/.config/agent-baby-names/config.json`,
 - [`issue`](docs/strategies/issue.md) uses a GitHub issue or pull request named in the prompt.
 - [`topic`](docs/strategies/topic.md) asks a model for a short topic.
 - [`prompt`](docs/strategies/prompt.md) asks a model a question that you write.
+- [`pick`](docs/strategies/pick.md) asks a model to pick the best name that other strategies give, or to write a topic.
 - [`rules`](docs/strategies/rules.md) uses the first of your rules that matches the prompt or folder.
 - [`baby-name`](docs/strategies/baby-name.md) picks a baby name, such as `Olivia`, without a model.
 - [`format`](docs/strategies/format.md) rewrites the name with a template, such as `{repo}: {name}`.
