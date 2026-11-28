@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 (Next)
+
+- Your contribution here.
+
 ## 0.3.0 (2026/11/28)
 
 - [#26](https://github.com/dblock/agent-baby-names/pull/26): Update development dependencies and Node.js to 26.13.1 - [@dblock](https://github.com/dblock).
