@@ -4,6 +4,7 @@ EXCL
 Intridea
 Node.js
 WSL
+argjson
 awk
 babynames
 cksum
