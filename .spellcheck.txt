@@ -5,6 +5,7 @@ CONV
 EXCL
 Intridea
 Node.js
+NumPy
 UTF
 WSL
 argjson
