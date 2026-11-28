@@ -7,7 +7,8 @@
 #   owners  organizations or users whose repositories to add, such as ["acme"] (default none)
 set -uo pipefail
 
-dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+dir="${BASH_SOURCE[0]%/*}"
+[[ "$dir" == /* && ! -L "${BASH_SOURCE[0]}" ]] || dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 # shellcheck source=lib/repos
 source "$dir/../../lib/repos"
 

@@ -19,6 +19,7 @@
     "package": "claude plugin validate .",
     "build": "scripts/build.sh",
     "coverage": "scripts/coverage.sh",
+    "benchmark": "scripts/benchmark.sh",
     "coverage:windows": "bash scripts/windows-coverage.sh"
   },
   "engines": {

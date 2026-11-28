@@ -1,7 +1,9 @@
 # shellcheck shell=bash
 # Runs strategies, for bin/agent-baby-names and the pick strategy.
 
-_run_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+_run_root="${BASH_SOURCE[0]%/lib/run}"
+[[ "$_run_root" == /* && "$_run_root" != "${BASH_SOURCE[0]}" ]] ||
+  _run_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # Prints the executable of a strategy, given the name of a built-in strategy or a path, or fails when there is none.
 strategy_executable() {
@@ -23,5 +25,8 @@ run_strategy() {
     AGENT_BABY_NAMES_OPTIONS="$2" AGENT_BABY_NAMES_HOST="$3" AGENT_BABY_NAMES_ROOT="$_run_root" "$1")"
   status=$?
   [[ $status -eq 0 ]] || return $status
-  head -1 <<<"$output" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//'
+  output="${output%%$'\n'*}"
+  output="${output#"${output%%[![:space:]]*}"}"
+  output="${output%"${output##*[![:space:]]}"}"
+  [[ -z "$output" ]] || echo "$output"
 }

@@ -9,20 +9,21 @@
 #   ellipsis  the text that ends a shortened name (default …)
 set -uo pipefail
 
-dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+dir="${BASH_SOURCE[0]%/*}"
+[[ "$dir" == /* && ! -L "${BASH_SOURCE[0]}" ]] || dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 # shellcheck source=lib/json
 source "$dir/../../lib/json"
 
-input="$(cat)"
-[[ -n "$(json_value name <<<"$input")" ]] || exit 0
+name="$(json_value name)"
+[[ -n "$name" ]] || exit 0
 options="${AGENT_BABY_NAMES_OPTIONS:-}"
 [[ -n "$options" ]] || options="{}"
 
-length="$(json_compact length <<<"$options")"
+length="" ellipsis=""
+! json_may_have "$options" length || length="$(json_compact length <<<"$options")"
 [[ -n "$length" && "$length" != false ]] || length=40
-ellipsis="$(json_compact ellipsis <<<"$options")"
+! json_may_have "$options" ellipsis || ellipsis="$(json_compact ellipsis <<<"$options")"
 if [[ -z "$ellipsis" || "$ellipsis" == false ]]; then ellipsis="…"; else ellipsis="$(json_value ellipsis <<<"$options")"; fi
-name="$(json_value name <<<"$input")"
 
 result="$(NAME="$name" LENGTH="$length" ELLIPSIS="$ellipsis" LC_ALL=C awk -f "$dir/truncate.awk")" || {
   echo "truncate: length must be a whole number longer than the ellipsis." >&2

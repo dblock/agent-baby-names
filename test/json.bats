@@ -76,6 +76,19 @@ expect() {
   expect "" '{"a": null}' json_compact a
 }
 
+@test "reads several keys into variables at once" {
+  # shellcheck disable=SC2016 # eval expands the variables.
+  local show='json_read a b c d e && printf "[%s]\n" "$a" "$b" "$c" "$d" "$e"'
+  expect $'[q"b\\s\n\t\bé😀 \\n]\n[{"x":[1,"y\\\\z"]}]\n[]\n[2]\n[]' \
+    '{"a": "q\"b\\s\n\t\b\u00e9\ud83d\ude00 \\n", "b": {"x": [1, "y\\z"]}, "c": false, "d": 1, "d": 2, "e": null}' \
+    eval "$show"
+  expect $'[]\n[]\n[]\n[]\n[]' '"not an object"' eval "$show"
+  # shellcheck disable=SC2016 # eval expands the variables.
+  expect $'[]\n[1]' '{"b": {"a": 2}, "a\\": 3, "c": 1}' eval 'json_read a c && printf "[%s]\n" "$a" "$c"'
+  run each '{"a": 1} {"b": 2}' json_read a
+  [ "$(grep -c '^status 0 ' <<<"$output")" -eq 0 ]
+}
+
 @test "fails on input that is not one JSON value" {
   local doc
   for doc in '' '{' '{"a": 1} {"b": 2}' '[1,]' '{"a" 1}' '"x' 'tru' '{"a": "\x"}' $'{"a": "\t"}' '{"a": "\u12"}' \

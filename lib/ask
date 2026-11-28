@@ -47,6 +47,6 @@ case "$setting" in
 esac
 
 mkdir -p "$cache" && cd "$cache" || exit 1
-answer="$(AGENT_BABY_NAMES_NESTED=1 "$asker" 2>/dev/null | head -1)"
+IFS= read -r answer < <(AGENT_BABY_NAMES_NESTED=1 "$asker" 2>/dev/null)
 [[ -n "$answer" ]] || exit 1
 echo "$answer"

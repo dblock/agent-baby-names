@@ -7,7 +7,7 @@
 # list is cached for a day; a strategy may define list_stale to rebuild it sooner. The cache option is in lib/strategy.
 
 # shellcheck source=lib/strategy
-source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/strategy"
+source "${BASH_SOURCE[0]%/*}/strategy"
 
 # The repository a Git checkout belongs to: the last part of its origin, else upstream, remote URL, else its folder.
 repo_name() {

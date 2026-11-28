@@ -7,6 +7,7 @@
 #   values   like value, but prints each element of an array on its own line
 #   compact  prints the value at the path as compact JSON, and nothing when it is missing or null
 #   string   prints standard input as a JSON string
+#   fields   like value for each top-level key in the path, one line each, empty for a key that is missing
 # ENVIRON["JSON_PATH"] holds the object keys of the path, separated by \034; empty is the whole document.
 #
 # value and values print decoded strings for Bash's printf %b, with each backslash doubled and each \u escape as the
@@ -17,6 +18,11 @@ BEGIN {
   mode = ENVIRON["JSON_MODE"]
   path = ENVIRON["JSON_PATH"]
   depth = path == "" ? 0 : split(path, keys, "\034")
+  # fields reads each key at the top level, rather than the path of keys.
+  if (mode == "fields") {
+    for (i = 1; i <= depth; i++) field[double_backslashes(keys[i])] = 1
+    depth = 1
+  }
   # Decoded keys have their backslashes doubled, so the path's do too.
   for (i = 1; i <= depth; i++) keys[i] = double_backslashes(keys[i])
   for (i = 0; i < 16; i++) hex[sprintf("%x", i)] = hex[sprintf("%X", i)] = i
@@ -52,6 +58,15 @@ END {
   parse(0, 1)
   space()
   if (error || p <= n) exit 1
+  if (mode == "fields") {
+    for (i = 1; i <= split(path, keys, "\034"); i++) {
+      key = double_backslashes(keys[i])
+      if (key in field_type && field_type[key] != "null" && field_type[key] != "false")
+        print_value(field_start[key], field_end[key])
+      else printf "\n"
+    }
+    exit 0
+  }
   if (!found || found_type == "null") exit 0
   if (mode == "compact") {
     compact(found_start, found_end)
@@ -94,7 +109,8 @@ function parse(level, on,    start, type, key, target, first) {
       space()
       if (c[p] != ":") return fail()
       p++
-      parse(level + 1, on && level < depth && key == keys[level + 1])
+      if (on && level < depth) current = key
+      parse(level + 1, on && level < depth && (mode == "fields" ? key in field : key == keys[level + 1]))
       space()
       if (c[p] == ",") p++
       else if (c[p] == "}") { p++; break }
@@ -133,7 +149,11 @@ function parse(level, on,    start, type, key, target, first) {
     while (p <= n && index("+-0123456789.eE", c[p])) p++
     if (substr(doc, start, p - start) !~ /^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][-+]?[0-9]+)?$/) return fail()
   }
-  if (target && !error) {
+  if (target && !error && mode == "fields") {
+    field_type[current] = type
+    field_start[current] = start
+    field_end[current] = p
+  } else if (target && !error) {
     found = 1
     found_type = type
     found_start = start

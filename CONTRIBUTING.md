@@ -24,6 +24,8 @@ npm run package
 
 Measure line coverage with `npm run coverage`. It runs the tests under [kcov](https://github.com/SimonKagstrom/kcov) in the kcov Docker image, because kcov needs a newer Bash than macOS ships, writes an HTML report and `coverage/cobertura.xml` to `coverage/`, and prints each file's coverage. kcov reports continuation lines of multi-line commands and lines of embedded awk programs as missed. kcov cannot run on Windows, so it also reports the lines that run only in Git Bash as missed; in Git Bash, `npm run coverage:windows` runs the tests with Bash tracing and fails unless they run every line in an `if [[ "$OSTYPE" == msys* ...` block, and the Windows test job runs it instead of `npm test`.
 
+Measure the hook's speed with `npm run benchmark`, or `scripts/benchmark.sh <runs>` for a number of runs other than 20. It times the Claude Code hook naming a session in a throwaway checkout with common strategy lists, with jq and with awk, using a model command that answers at once, so the times are the plugin's own; a real model adds seconds for each question. The hook runs before the first prompt, so most of its time is starting processes: each jq or awk call costs several milliseconds, so read several keys with one `json_read`, skip a key that `json_may_have` rules out, and prefer Bash parameter expansion to `sed`, `head`, or `tr` for small strings.
+
 `@eslint/markdown` stays on 8.x because `eslint-plugin-markdown-preferences` and `eslint-plugin-markdown-links` do not support 9.x yet.
 
 ## Tests
