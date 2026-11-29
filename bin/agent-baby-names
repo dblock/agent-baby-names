@@ -8,7 +8,7 @@ root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 usage() {
   cat <<'USAGE'
 Usage: agent-baby-names [--host <host>] < input.json
-       agent-baby-names --config | --version | --help
+       agent-baby-names --config | --init | --version | --help
 
 Prints a name for an agent session from {"prompt", "cwd"} JSON on standard input, using the strategies
 configured in ~/.config/agent-baby-names/config.json, or in the file that AGENT_BABY_NAMES_CONFIG names.
@@ -16,6 +16,8 @@ configured in ~/.config/agent-baby-names/config.json, or in the file that AGENT_
 Options:
   --host <host>  The agent that asks, claude or copilot, whose model a strategy may ask.
   --config       Check the configuration and print its file, strategies, and options.
+  --init         Write a configuration file with the default strategies, unless there is one, then print it
+                 as --config does.
   --version      Print the version.
   --help         Print this help.
 USAGE
@@ -26,13 +28,17 @@ fail() {
   exit 1
 }
 
-host="" show_config=""
+host="" show_config="" init=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --version) echo "agent-baby-names $VERSION" && exit 0 ;;
     --help | -h) usage && exit 0 ;;
     --config)
       show_config=1
+      shift
+      ;;
+    --init)
+      show_config=1 init=1
       shift
       ;;
     --host)
@@ -53,6 +59,15 @@ source "$root/lib/json"
 source "$root/lib/run"
 
 config_file="${AGENT_BABY_NAMES_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/agent-baby-names/config.json}"
+if [[ -n "$init" ]]; then
+  if [[ -e "$config_file" ]]; then
+    echo "$config_file already exists, so it is unchanged."
+  else
+    { mkdir -p "$(dirname "$config_file")" && printf '{\n  "strategy": ["topic", "emoji"]\n}\n' >"$config_file"; } 2>/dev/null ||
+      fail "Could not write $config_file."
+    echo "Wrote $config_file."
+  fi
+fi
 config="{}"
 if [[ -f "$config_file" ]]; then
   config="$(json_compact <"$config_file" 2>/dev/null)" && [[ "$config" == "{"* ]] ||

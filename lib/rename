@@ -1,10 +1,11 @@
 # shellcheck shell=bash
 # Answers /babyname requests, for the host hooks. A prompt of /babyname or agent baby name, in any case, followed by
-# a few words names the session again after those words, and followed by --config shows the configuration.
+# a few words names the session again after those words, followed by --config shows the configuration, and followed
+# by --init writes a configuration file unless there is one, then shows it and asks how to change it.
 #   rename_requested prompt  succeeds when the prompt is such a request, setting rename_hint to the text after it
 #   rename_usage             prints context that asks the agent to explain the requests, for one it cannot answer
-#   rename_config root       prints context that asks the agent to show and explain what agent-baby-names --config
-#                            prints, with the plugin's documentation under root
+#   rename_config root opt   prints context that asks the agent to show and explain what agent-baby-names --config
+#                            or --init prints, with the plugin's documentation under root
 
 rename_requested() {
   local request='^[[:space:]]*(/babyname|agent[[:space:]]+baby[[:space:]]+name)([[:space:]]|$)'
@@ -25,21 +26,32 @@ rename_usage() {
   printf '%s' 'The user asked agent-baby-names to rename this session without saying what it is about, or with an' \
     ' option that it does not have.' \
     ' Reply only "Type /babyname or agent baby name followed by a few words about this session to name it after' \
-    ' them, /babyname --config to see the configuration, or /rename to have the host name it from the' \
-    ' conversation." and do nothing else.'
+    ' them, /babyname --config to see the configuration, /babyname --init to set one up, or /rename to have the' \
+    ' host name it from the conversation." and do nothing else.'
 }
 
 rename_config() {
   local text
   # An invalid configuration prints why, which is what the user needs to see.
-  text="$("$1/bin/agent-baby-names" --config 2>&1)"
+  text="$("$1/bin/agent-baby-names" "$2" 2>&1)"
   [[ -n "$text" ]] || return 1
-  printf '%s' 'The user asked agent-baby-names for its configuration, which agent-baby-names --config prints below.' \
-    " First read $1/docs/strategies/<strategy>.md for each bundled strategy in it, and $1/README.md for the" \
+  if [[ "$2" == --init ]]; then
+    printf '%s' 'The user asked agent-baby-names to set up its configuration, and agent-baby-names --init, which' \
+      ' writes a file with the default strategies unless there is one, prints below what it did and the configuration.'
+  else
+    printf '%s' 'The user asked agent-baby-names for its configuration, which agent-baby-names --config prints below.'
+  fi
+  printf '%s' " First read $1/docs/strategies/<strategy>.md for each bundled strategy in it, and $1/README.md for the" \
     ' configuration; a strategy given by path is the program at that path. Then keep the reply short and simple:' \
     ' copy the text verbatim into a code block, say in one line each what each strategy does, in order, and what' \
     ' its options change, and give one example of a name for a typical prompt, not for this request. If the text' \
-    ' is an error, say in a line or two how to fix the configuration instead. Do not run agent-baby-names, change' \
-    ' nothing, and do nothing else.'
+    ' is an error, say in a line or two how to fix the configuration instead.'
+  if [[ "$2" == --init ]]; then
+    printf '%s' ' Then ask how the user would like to change the configuration, suggesting two or three bundled' \
+      ' strategies or options that may suit them. When they answer, edit the file, keeping it a JSON object, and' \
+      " check it with $1/bin/agent-baby-names --config. Do nothing else until they answer."
+  else
+    printf '%s' ' Do not run agent-baby-names, change nothing, and do nothing else.'
+  fi
   printf '\n\n%s' "$text"
 }

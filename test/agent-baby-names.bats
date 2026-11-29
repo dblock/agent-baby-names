@@ -75,6 +75,38 @@ Options: {\"unique\":{\"start\":3},\"topic\":{\"model\":\"x\"}}" ]
   [ "$status" -eq 1 ] && [ "$stderr" = 'agent-baby-names: Unknown strategy "nope".' ]
 }
 
+@test "--init writes the default configuration when there is none, and prints it" {
+  AGENT_BABY_NAMES_CONFIG="$tmp/new/dir/config.json" run --separate-stderr "$bin" --init </dev/null
+  [ "$status" -eq 0 ] && [ -z "$stderr" ]
+  [ "$output" = "Wrote $tmp/new/dir/config.json.
+Config file: $tmp/new/dir/config.json
+Strategy: topic, emoji
+Options: {}" ]
+  [ "$(cat "$tmp/new/dir/config.json")" = '{
+  "strategy": ["topic", "emoji"]
+}' ]
+}
+
+@test "--init leaves an existing configuration unchanged, and prints it or why it cannot run" {
+  config '{"strategy": "directory"}'
+  run --separate-stderr "$bin" --init
+  [ "$status" -eq 0 ] && [ -z "$stderr" ]
+  [ "${lines[0]}" = "$tmp/config.json already exists, so it is unchanged." ]
+  [ "${lines[2]}" = "Strategy: directory" ]
+  [ "$(cat "$AGENT_BABY_NAMES_CONFIG")" = '{"strategy": "directory"}' ]
+  config '[1]'
+  run --separate-stderr "$bin" --init
+  [ "$status" -eq 1 ] && [ "$output" = "$tmp/config.json already exists, so it is unchanged." ]
+  [ "$stderr" = "agent-baby-names: $tmp/config.json is not a JSON object." ]
+}
+
+@test "--init fails when it cannot write the configuration" {
+  printf x >"$tmp/file"
+  AGENT_BABY_NAMES_CONFIG="$tmp/file/config.json" run --separate-stderr "$bin" --init
+  [ "$status" -eq 1 ] && [ -z "$output" ]
+  [ "$stderr" = "agent-baby-names: Could not write $tmp/file/config.json." ]
+}
+
 @test "the package, the manifests, and the script share one version" {
   version="$(jq -r .version <"$root/package.json")"
   [ "$("$bin" --version)" = "agent-baby-names $version" ]

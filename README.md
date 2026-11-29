@@ -52,7 +52,7 @@ By default, a session is named after a short topic of its first prompt, with an 
 
 ## Configuration
 
-Configuration is optional and lives in `~/.config/agent-baby-names/config.json`, or under `XDG_CONFIG_HOME` when it is set. Set `AGENT_BABY_NAMES_CONFIG` to use another file. Type `/babyname --config` in a session, or run `agent-baby-names --config`, to check the configuration and see the file, strategies, and options in effect.
+Configuration is optional and lives in `~/.config/agent-baby-names/config.json`, or under `XDG_CONFIG_HOME` when it is set. Set `AGENT_BABY_NAMES_CONFIG` to use another file. Type `/babyname --config` in a session, or run `agent-baby-names --config`, to check the configuration and see the file, strategies, and options in effect. Type `/babyname --init`, or run `agent-baby-names --init`, to write a file with the default strategies to start from, unless there is one; in a session, the agent then asks how you would like to change it.
 
 ```json
 {
