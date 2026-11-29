@@ -3,6 +3,7 @@
 ## 0.4.0 (Next)
 
 - [#43](https://github.com/dblock/agent-baby-names/pull/43): Name a session again with `/babyname` or `agent baby name` followed by a few words about it - [@dblock](https://github.com/dblock).
+- [#44](https://github.com/dblock/agent-baby-names/pull/44): Show the configuration in effect with `/babyname --config` or `agent-baby-names --config` - [@dblock](https://github.com/dblock).
 - Your contribution here.
 
 ## 0.3.0 (2026/11/28)

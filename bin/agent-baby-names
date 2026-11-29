@@ -8,13 +8,14 @@ root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 usage() {
   cat <<'USAGE'
 Usage: agent-baby-names [--host <host>] < input.json
-       agent-baby-names --version | --help
+       agent-baby-names --config | --version | --help
 
 Prints a name for an agent session from {"prompt", "cwd"} JSON on standard input, using the strategies
 configured in ~/.config/agent-baby-names/config.json, or in the file that AGENT_BABY_NAMES_CONFIG names.
 
 Options:
   --host <host>  The agent that asks, claude or copilot, whose model a strategy may ask.
+  --config       Check the configuration and print its file, strategies, and options.
   --version      Print the version.
   --help         Print this help.
 USAGE
@@ -25,11 +26,15 @@ fail() {
   exit 1
 }
 
-host=""
+host="" show_config=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --version) echo "agent-baby-names $VERSION" && exit 0 ;;
     --help | -h) usage && exit 0 ;;
+    --config)
+      show_config=1
+      shift
+      ;;
     --host)
       [[ $# -ge 2 && -n "$2" ]] || fail "--host needs a value."
       host="$2"
@@ -74,13 +79,25 @@ while IFS= read -r strategy; do
   strategy_options=""
   ! json_may_have "$all_options" "$strategy" || strategy_options="$(json_compact "$strategy" <<<"$all_options")"
   [[ -n "$strategy_options" ]] || strategy_options="{}"
-  [[ "$strategy_options" == "{"* ]] || fail "The options of strategy \"$strategy\" in $config_file must be an object."
+  [[ "$strategy_options" == "{"* ]] || fail "The value of \"$strategy\" in \"strategies\" in $config_file must be an object of options."
   executable="$(strategy_executable "$strategy")" || fail "Unknown strategy \"$strategy\"."
   strategies+=("$strategy")
   executables+=("$executable")
   options+=("$strategy_options")
 done < <(json_values <<<"$list")
 [[ ${#strategies[@]} -gt 0 ]] || fail "The strategy list in $config_file is empty."
+
+if [[ -n "$show_config" ]]; then
+  if [[ -f "$config_file" ]]; then
+    echo "Config file: $config_file"
+  else
+    echo "Config file: $config_file, which does not exist, so the defaults apply."
+  fi
+  chain="$(printf ', %s' "${strategies[@]}")"
+  echo "Strategy: ${chain:2}"
+  echo "Options: $all_options"
+  exit 0
+fi
 
 input="$(cat)"
 object='^[[:space:]]*\{'

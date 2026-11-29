@@ -1,16 +1,16 @@
 #!/bin/bash
 # Claude Code UserPromptSubmit hook: names a session that has no title yet. Sessions that already have a title,
-# because this hook or the user named them, are left alone, unless the prompt asks for a rename with /babyname or
-# agent baby name: then it names the session again after the text that follows and asks the model only to confirm.
+# because this hook or the user named them, are left alone, unless the prompt is a /babyname or agent baby name
+# request: then it names the session again after the text that follows, or shows the configuration for --config.
 # It never fails the prompt: on any error it prints nothing and exits 0.
 set -uo pipefail
 
 IFS= read -r -d '' input
-# A rename request starts the prompt, in any case; lib/rename checks it exactly.
+# A /babyname or agent baby name request starts the prompt, in any case; lib/rename checks it exactly.
 phrase='[Aa][Gg][Ee][Nn][Tt][[:space:]]+[Bb][Aa][Bb][Yy][[:space:]]+[Nn][Aa][Mm][Ee]'
 request="\"prompt\"[[:space:]]*:[[:space:]]*\"[[:space:]]*(/[Bb][Aa][Bb][Yy][Nn][Aa][Mm][Ee]|$phrase)[^[:alnum:]]"
 action=""
-[[ ! "$input" =~ $request ]] || action=rename
+[[ ! "$input" =~ $request ]] || action=babyname
 # Every prompt after the first has a title, so it stops here without running anything. A quote inside a JSON string
 # is escaped, so a prompt cannot look like a title.
 titled='"session_title"[[:space:]]*:[[:space:]]*"[^"]'
@@ -31,18 +31,24 @@ reply() {
     "$(json_string "$2")"
 }
 
-rename() {
-  local prompt="" cwd="" title context
+babyname() {
+  local prompt="" cwd="" context
   json_read prompt cwd <<<"$input" 2>/dev/null || return 0
   rename_requested "$prompt" || {
     main
     return 0
   }
-  if [[ -z "$rename_hint" ]]; then
-    reply "" "$(rename_usage)"
-    return 0
-  fi
-  title="$(printf '{"prompt":%s,"cwd":%s}' "$(json_string "$rename_hint")" "$(json_string "$cwd")" |
+  case "$rename_hint" in
+    --config) context="$(rename_config "$root")" && reply "" "$context" ;;
+    "" | --*) reply "" "$(rename_usage)" ;;
+    *) rename "$cwd" ;;
+  esac
+}
+
+# Names the session again after the text of the request, in the folder given.
+rename() {
+  local title context
+  title="$(printf '{"prompt":%s,"cwd":%s}' "$(json_string "$rename_hint")" "$(json_string "$1")" |
     "$root/bin/agent-baby-names" --host claude 2>/dev/null)"
   [[ -n "$title" ]] || return 0
   # Claude Code ignores sessionTitle when a hook blocks the prompt, so the model confirms the rename instead.
@@ -60,7 +66,7 @@ main() {
 }
 
 case "$action" in
-  rename) rename ;;
+  babyname) babyname ;;
   *) main ;;
 esac
 exit 0

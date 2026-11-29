@@ -44,6 +44,37 @@ STRATEGY
   [ "$stderr" = "agent-baby-names: --host needs a value." ]
 }
 
+@test "--config prints the defaults without a configuration file, reading no input" {
+  run --separate-stderr "$bin" --config </dev/null
+  [ "$status" -eq 0 ] && [ -z "$stderr" ]
+  [ "$output" = "Config file: $tmp/config.json, which does not exist, so the defaults apply.
+Strategy: topic, emoji
+Options: {}" ]
+}
+
+@test "--config prints the configured strategies and their options, and runs none" {
+  config '{"strategy": ["directory", "unique"], "strategies": {"unique": {"start": 3}, "topic": {"model": "x"}}}'
+  run --separate-stderr "$bin" --config
+  [ "$status" -eq 0 ] && [ -z "$stderr" ]
+  [ "$output" = "Config file: $tmp/config.json
+Strategy: directory, unique
+Options: {\"unique\":{\"start\":3},\"topic\":{\"model\":\"x\"}}" ]
+  config "{\"strategy\": \"$tmp/record.sh\"}"
+  run "$bin" --config
+  [ "${lines[1]}" = "Strategy: $tmp/record.sh" ]
+  [ ! -s "$STUB_LOG" ]
+}
+
+@test "--config fails on a configuration that cannot run" {
+  config '[1]'
+  run --separate-stderr "$bin" --config
+  [ "$status" -eq 1 ] && [ -z "$output" ]
+  [ "$stderr" = "agent-baby-names: $tmp/config.json is not a JSON object." ]
+  config '{"strategy": "nope"}'
+  run --separate-stderr "$bin" --config
+  [ "$status" -eq 1 ] && [ "$stderr" = 'agent-baby-names: Unknown strategy "nope".' ]
+}
+
 @test "the package, the manifests, and the script share one version" {
   version="$(jq -r .version <"$root/package.json")"
   [ "$("$bin" --version)" = "agent-baby-names $version" ]
@@ -252,7 +283,7 @@ STRATEGY
   config '{"strategy": "directory", "strategies": {"directory": "nope"}}'
   run --separate-stderr "$bin" < <(input x)
   [ "$status" -eq 1 ]
-  [ "$stderr" = "agent-baby-names: The options of strategy \"directory\" in $AGENT_BABY_NAMES_CONFIG must be an object." ]
+  [ "$stderr" = "agent-baby-names: The value of \"directory\" in \"strategies\" in $AGENT_BABY_NAMES_CONFIG must be an object of options." ]
   config '{"strategies": ["nope"]}'
   run --separate-stderr "$bin" < <(input x)
   [ "$status" -eq 1 ]

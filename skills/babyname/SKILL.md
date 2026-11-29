@@ -1,7 +1,7 @@
 ---
 name: babyname
-description: Names this session again with agent-baby-names, after the words given.
-argument-hint: "<words about this session>"
+description: Names this session again with agent-baby-names, after the words given, or shows its configuration with --config.
+argument-hint: "<words about this session> | --config"
 disable-model-invocation: true
 ---
 
