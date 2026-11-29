@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.1 (Next)
+## 0.5.0 (Next)
 
 - [#52](https://github.com/dblock/agent-baby-names/pull/52): Show the version with `/babyname --version`, and in `/babyname --help` - [@dblock](https://github.com/dblock).
 - Your contribution here.
