@@ -3,30 +3,30 @@
 # a few words names the session again after those words, followed by --config shows the configuration, and followed
 # by --init writes a configuration file unless there is one, then shows it and asks how to change it, followed by
 # --list lists the bundled strategies, and followed by --version shows the version.
-#   rename_requested prompt  succeeds when the prompt is such a request, setting rename_hint to the text after it
-#   rename_usage root        prints context that asks the agent to give the version under root and explain the
-#                            requests, for --help and for a request it cannot answer
-#   rename_version root      prints context that asks the agent to give the version of agent-baby-names under root
-#   rename_config root opt   prints context that asks the agent to show and explain what agent-baby-names --config
-#                            or --init prints, with the plugin's documentation under root
-#   rename_list root         prints context that asks the agent to show what agent-baby-names --list prints
+#   babyname_requested prompt  succeeds when the prompt is such a request, setting babyname_args to the text after it
+#   babyname_usage root        prints context that asks the agent to give the version under root and explain the
+#                              requests, for --help and for a request it cannot answer
+#   babyname_version root      prints context that asks the agent to give the version of agent-baby-names under root
+#   babyname_config root opt   prints context that asks the agent to show and explain what agent-baby-names --config or
+#                              --init prints, with the plugin's documentation under root
+#   babyname_list root         prints context that asks the agent to show what agent-baby-names --list prints
 
-rename_requested() {
+babyname_requested() {
   local request='^[[:space:]]*(/babyname|agent[[:space:]]+baby[[:space:]]+name)([[:space:]]|$)'
   local status=1 nocase=0
   shopt -q nocasematch && nocase=1
   shopt -s nocasematch
   if [[ "$1" =~ $request ]]; then
-    rename_hint="${1:${#BASH_REMATCH[0]}}"
-    rename_hint="${rename_hint#"${rename_hint%%[![:space:]]*}"}"
-    rename_hint="${rename_hint%"${rename_hint##*[![:space:]]}"}"
+    babyname_args="${1:${#BASH_REMATCH[0]}}"
+    babyname_args="${babyname_args#"${babyname_args%%[![:space:]]*}"}"
+    babyname_args="${babyname_args%"${babyname_args##*[![:space:]]}"}"
     status=0
   fi
   [[ $nocase -eq 1 ]] || shopt -u nocasematch
   return $status
 }
 
-rename_usage() {
+babyname_usage() {
   local version
   version="$("$1/bin/agent-baby-names" --version 2>/dev/null)" || version=agent-baby-names
   printf '%s' 'The user asked agent-baby-names how to use it, with --help, without saying what this session is about,' \
@@ -37,14 +37,14 @@ rename_usage() {
     ' name it from the conversation." and do nothing else.'
 }
 
-rename_version() {
+babyname_version() {
   local version
   version="$("$1/bin/agent-baby-names" --version 2>/dev/null)" && [[ -n "$version" ]] || return 1
   printf '%s' "The user asked which version of agent-baby-names this is. Reply only \"This is $version.\" and do" \
     ' nothing else.'
 }
 
-rename_config() {
+babyname_config() {
   local text
   # An invalid configuration prints why, which is what the user needs to see.
   text="$("$1/bin/agent-baby-names" "$2" 2>&1)"
@@ -70,7 +70,7 @@ rename_config() {
   printf '\n\n%s' "$text"
 }
 
-rename_list() {
+babyname_list() {
   local text
   text="$("$1/bin/agent-baby-names" --list 2>&1)"
   [[ -n "$text" ]] || return 1

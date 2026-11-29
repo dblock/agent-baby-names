@@ -14,7 +14,7 @@
     "test:awk": "AGENT_BABY_NAMES_JSON=awk bats test",
     "lint": "npm run lint:markdown && npm run lint:shell && npm run lint:spelling",
     "lint:markdown": "eslint .",
-    "lint:shell": "shellcheck -x bin/agent-baby-names lib/ask lib/json lib/rename lib/repos lib/run lib/strategy hosts/*/hook.sh strategies/*/strategy.sh scripts/*.sh test/*.bats test/test_helper.bash",
+    "lint:shell": "shellcheck -x bin/agent-baby-names lib/ask lib/json lib/babyname lib/repos lib/run lib/strategy hosts/*/hook.sh strategies/*/strategy.sh scripts/*.sh test/*.bats test/test_helper.bash",
     "lint:spelling": "cspell --no-progress",
     "package": "claude plugin validate .",
     "build": "scripts/build.sh",

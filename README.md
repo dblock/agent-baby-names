@@ -62,7 +62,7 @@ You can type `agent baby name` instead of `/babyname`. To name a session from it
 
 <https://github.com/user-attachments/assets/18a7e7e6-b3e5-4364-b250-1a5111a56ed8>
 
-<sub>Copilot CLI with `["git-clone", "topic", "emoji"]`: each new session renames itself, then starts on its prompt.</sub>
+<sub>Copilot CLI with `["git-clone", "topic", "emoji"]`: each new session names itself, then starts on its prompt.</sub>
 
 ## Configuration
 
