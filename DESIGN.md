@@ -149,7 +149,7 @@ A hook never fails a prompt. The core reports configuration and strategy errors 
 
 ## Logo
 
-The logo in `assets/logo.svg` is a baby's head whose face is a `> _` prompt, drawn for this project. `scripts/logo.sh` prints it, so regenerate it with `scripts/logo.sh >assets/logo.svg`; a test checks that the two match. A `prefers-color-scheme: dark` style lightens the head and darkens the prompt so it stays visible on dark backgrounds. Every five seconds, CSS keyframes swap the `_` for a `∩` for half a second, like a smiling eye; the animation stops for viewers who prefer reduced motion, and the promo video keeps its own still copy in `promo/shots/logo.svg`.
+The logo in `assets/logo.svg` is a baby's head whose face is a `> _` prompt, drawn for this project. `scripts/logo.sh` prints it, so regenerate it with `scripts/logo.sh >assets/logo.svg`; a test checks that the two match. A `prefers-color-scheme: dark` style lightens the head and darkens the prompt so it stays visible on dark backgrounds. Every five seconds, CSS keyframes swap the `_` for a `∩` as tall as the `>` for a second, like a crying baby's eye; the animation stops for viewers who prefer reduced motion, and the promo video keeps its own still copy in `promo/shots/logo.svg`.
 
 ## Repository Strategies
 

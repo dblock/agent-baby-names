@@ -1,8 +1,8 @@
 #!/bin/bash
 # Prints the logo, a baby's head whose face is a "> _" prompt, as SVG. The committed assets/logo.svg is its output;
 # regenerate it with scripts/logo.sh >assets/logo.svg. The colors switch for dark color schemes so the head stays
-# visible on dark backgrounds. Every few seconds the "_" turns into a "∩" for a moment, like a smiling eye, unless the
-# viewer prefers reduced motion.
+# visible on dark backgrounds. Every few seconds the "_" turns into a tall "∩" for a second, like a crying baby's eye,
+# unless the viewer prefers reduced motion.
 set -euo pipefail
 
 cat <<'SVG'
@@ -16,11 +16,11 @@ cat <<'SVG'
       .face { fill: #1a7f37; stroke: #1a7f37; }
     }
     .cursor { animation: cursor 5s infinite; }
-    .smile { opacity: 0; animation: smile 5s infinite; }
-    @keyframes cursor { 0%, 85%, 95%, 100% { opacity: 1; } 86%, 94% { opacity: 0; } }
-    @keyframes smile { 0%, 85%, 95%, 100% { opacity: 0; } 86%, 94% { opacity: 1; } }
+    .cry { opacity: 0; animation: cry 5s infinite; }
+    @keyframes cursor { 0%, 77%, 99%, 100% { opacity: 1; } 78%, 98% { opacity: 0; } }
+    @keyframes cry { 0%, 77%, 99%, 100% { opacity: 0; } 78%, 98% { opacity: 1; } }
     @media (prefers-reduced-motion: reduce) {
-      .cursor, .smile { animation: none; }
+      .cursor, .cry { animation: none; }
     }
   </style>
   <g transform="translate(128,148)">
@@ -33,7 +33,7 @@ cat <<'SVG'
     <g class="face">
       <path d="M-38 -16 l18 14 l-18 14" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
       <rect class="cursor" x="2" y="4" width="34" height="9" rx="2" stroke="none"/>
-      <path class="smile" d="M6 12 Q19 -6 32 12" fill="none" stroke-width="8" stroke-linecap="round"/>
+      <path class="cry" d="M6 9 C6 -24 32 -24 32 9" fill="none" stroke-width="8" stroke-linecap="round"/>
     </g>
   </g>
 </svg>
