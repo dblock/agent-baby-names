@@ -8,7 +8,7 @@ root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 usage() {
   cat <<'USAGE'
 Usage: agent-baby-names [--host <host>] < input.json
-       agent-baby-names --config | --init | --version | --help
+       agent-baby-names --config | --init | --list | --version | --help
 
 Prints a name for an agent session from {"prompt", "cwd"} JSON on standard input, using the strategies
 configured in ~/.config/agent-baby-names/config.json, or in the file that AGENT_BABY_NAMES_CONFIG names.
@@ -18,6 +18,7 @@ Options:
   --config       Check the configuration and print its file, strategies, and options.
   --init         Write a configuration file with the default strategies, unless there is one, then print it
                  as --config does.
+  --list         List the bundled strategies, marking the ones that the configuration uses.
   --version      Print the version.
   --help         Print this help.
 USAGE
@@ -28,7 +29,7 @@ fail() {
   exit 1
 }
 
-host="" show_config="" init=""
+host="" show_config="" init="" list_strategies=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --version) echo "agent-baby-names $VERSION" && exit 0 ;;
@@ -39,6 +40,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --init)
       show_config=1 init=1
+      shift
+      ;;
+    --list)
+      list_strategies=1
       shift
       ;;
     --host)
@@ -59,6 +64,31 @@ source "$root/lib/json"
 source "$root/lib/run"
 
 config_file="${AGENT_BABY_NAMES_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/agent-baby-names/config.json}"
+if [[ -n "$list_strategies" ]]; then
+  # Marks the strategies that the configuration lists, as far as it can be read, without checking it.
+  configured=""
+  [[ ! -f "$config_file" ]] || configured="$(json_compact strategy <"$config_file" 2>/dev/null)"
+  [[ -n "$configured" && "$configured" != false ]] || configured='["topic", "emoji"]'
+  [[ "$configured" == "["* ]] || configured="[$configured]"
+  # shellcheck disable=SC2119 # json_values without keys reads each element of the whole list.
+  configured=" $(json_values <<<"$configured" 2>/dev/null | tr '\n' ' ')"
+  for executable in "$root"/strategies/*/strategy.sh; do
+    [[ -x "$executable" ]] || continue
+    strategy="${executable%/strategy.sh}"
+    strategy="${strategy##*/}"
+    mark=""
+    [[ "$configured" != *" $strategy "* ]] || mark=" *"
+    # The first sentence of the strategy's documentation, without links or its own name.
+    # shellcheck disable=SC2016 # The backticks are Markdown code, not command substitution.
+    description="$(awk 'NR > 1 && NF && !/^#/ { print; exit }' "$root/docs/strategies/$strategy.md" 2>/dev/null |
+      sed -E 's/\[([^]]*)\]\([^)]*\)/\1/g; s/\. .*/./; s/^`[^`]*` //')"
+    printf '%-14s %s\n' "$strategy$mark" "$description"
+  done
+  echo
+  echo "* is in the configuration. A strategy can also be a program of your own: see $root/docs/strategies/custom.md."
+  exit 0
+fi
+
 if [[ -n "$init" ]]; then
   if [[ -e "$config_file" ]]; then
     echo "$config_file already exists, so it is unchanged."

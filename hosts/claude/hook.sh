@@ -2,7 +2,7 @@
 # Claude Code UserPromptSubmit hook: names a session that has no title yet. Sessions that already have a title,
 # because this hook or the user named them, are left alone, unless the prompt is a /babyname or agent baby name
 # request: then it names the session again after the text that follows, shows the configuration for --config, or
-# writes a configuration file for --init, unless there is one, and shows it.
+# writes a configuration file for --init, unless there is one, and shows it, or lists the strategies for --list.
 # It never fails the prompt: on any error it prints nothing and exits 0.
 set -uo pipefail
 
@@ -41,6 +41,7 @@ babyname() {
   }
   case "$rename_hint" in
     --config | --init) context="$(rename_config "$root" "$rename_hint")" && reply "" "$context" ;;
+    --list) context="$(rename_list "$root")" && reply "" "$context" ;;
     "" | --*) reply "" "$(rename_usage)" ;;
     *) rename "$cwd" ;;
   esac
