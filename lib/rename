@@ -3,7 +3,8 @@
 # a few words names the session again after those words, followed by --config shows the configuration, and followed
 # by --init writes a configuration file unless there is one, then shows it and asks how to change it.
 #   rename_requested prompt  succeeds when the prompt is such a request, setting rename_hint to the text after it
-#   rename_usage             prints context that asks the agent to explain the requests, for one it cannot answer
+#   rename_usage             prints context that asks the agent to explain the requests, for --help and for a request
+#                            it cannot answer
 #   rename_config root opt   prints context that asks the agent to show and explain what agent-baby-names --config
 #                            or --init prints, with the plugin's documentation under root
 
@@ -23,8 +24,8 @@ rename_requested() {
 }
 
 rename_usage() {
-  printf '%s' 'The user asked agent-baby-names to rename this session without saying what it is about, or with an' \
-    ' option that it does not have.' \
+  printf '%s' 'The user asked agent-baby-names how to use it, with --help, without saying what this session is about,' \
+    ' or with an option that it does not have.' \
     ' Reply only "Type /babyname or agent baby name followed by a few words about this session to name it after' \
     ' them, /babyname --config to see the configuration, /babyname --init to set one up, or /rename to have the' \
     ' host name it from the conversation." and do nothing else.'
