@@ -7,7 +7,7 @@ setup() {
   common_setup
   claude_hook="$root/hosts/claude/hook.sh"
   copilot_hook="$root/hosts/copilot/hook.sh"
-  usage='The user asked agent-baby-names to rename this session without saying what it is about, or with an option that it does not have. Reply only "Type /babyname or agent baby name followed by a few words about this session to name it after them, /babyname --config to see the configuration, /babyname --init to set one up, or /rename to have the host name it from the conversation." and do nothing else.'
+  usage='The user asked agent-baby-names how to use it, with --help, without saying what this session is about, or with an option that it does not have. Reply only "Type /babyname or agent baby name followed by a few words about this session to name it after them, /babyname --config to see the configuration, /babyname --init to set one up, or /rename to have the host name it from the conversation." and do nothing else.'
   # A strategy that records its prompt and answers with NAME.
   script "$tmp/record.sh" <<'STRATEGY'
 #!/bin/bash
@@ -93,6 +93,9 @@ Strategy: directory, unique
 Options: {}" ]
   out="$(claude 'agent baby name --nope')"
   [ "$(jq -r .hookSpecificOutput.additionalContext <<<"$out")" = "$usage" ]
+  out="$(claude '/babyname --help')"
+  [ "$(jq -r .hookSpecificOutput.additionalContext <<<"$out")" = "$usage" ]
+  [ "$(jq -r .additionalContext <<<"$(copilot 'agent baby name --help')")" = "$usage" ]
 }
 
 @test "Claude Code and Copilot CLI: write a configuration for --init, then ask how to change it" {
