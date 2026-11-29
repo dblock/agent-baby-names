@@ -1,6 +1,6 @@
 # Issue
 
-`issue` names a session after a GitHub issue or pull request that its prompt mentions, such as `#26 Update dependencies` for "fix #26", with the title that the [GitHub CLI](https://cli.github.com/) reads. It asks no model and keeps no cache.
+`issue` names a session after an issue or pull request in its prompt, such as `#26 Update dependencies`. It reads the title with the [GitHub CLI](https://cli.github.com/), which must be logged in, and asks no model and keeps no cache.
 
 ```json
 {
@@ -11,7 +11,11 @@
 }
 ```
 
-The prompt can link an issue or pull request, such as `https://github.com/octocat/hello-world/pull/26`, name it, such as `octocat/hello-world#26`, or give its number, such as `#26`, which belongs to the `upstream`, else `origin`, repository of the checkout the session runs in, so a fork checkout finds the issues of the repository it was forked from. The first one in the prompt names the session. Links to and remotes on GitHub Enterprise hosts ask that host. `gh` must be logged in; when the prompt mentions no issue or `gh` cannot read it, `issue` names nothing, so list a strategy after it to name those sessions, such as `topic` in this example. A session that already has a name is left alone.
+- The prompt can link an issue or pull request, such as `https://github.com/octocat/hello-world/pull/26`, name it, such as `octocat/hello-world#26`, or give its number, such as `#26`.
+- A number belongs to the `upstream`, else `origin`, repository of the checkout the session runs in, so a fork checkout finds the issues of the repository it was forked from.
+- The first one in the prompt names the session. Links to and remotes on GitHub Enterprise hosts ask that host.
+- When the prompt mentions no issue or `gh` cannot read it, `issue` names nothing, so list a strategy after it, such as `topic` here.
+- A session that already has a name is left alone.
 
 ## Options
 

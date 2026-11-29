@@ -1,6 +1,8 @@
 # Promo
 
-[`video.mp4`](video.mp4) is a 30-second promo, "Agents Are People Too", with captions in [`captions.srt`](captions.srt). It shows real Claude Code and GitHub Copilot CLI sessions named by the `pick` strategy, filmed on [#41](https://github.com/dblock/agent-baby-names/pull/41) at `bcb8fa5`: a bug fixer, a feature builder, and a deep researcher on a stand-in issue #26, "Choose a Redis client", in a throwaway `hello-world` repository.
+[`video.mp4`](video.mp4) is a 30-second promo, "Agents Are People Too", with captions in [`captions.srt`](captions.srt).
+
+It shows real Claude Code and GitHub Copilot CLI sessions named by the `pick` strategy, filmed on [#41](https://github.com/dblock/agent-baby-names/pull/41) at `bcb8fa5`: a bug fixer, a feature builder, and a deep researcher on a stand-in issue #26, "Choose a Redis client", in a throwaway `hello-world` repository.
 
 ## Sources
 

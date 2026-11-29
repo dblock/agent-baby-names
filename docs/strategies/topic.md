@@ -1,6 +1,6 @@
 # Topic
 
-`topic` names a session after a short topic that the host's small model writes from the prompt, such as `loud-laptop-fan` for "why is my laptop fan loud".
+`topic` names a session after a short topic from the host's small model, such as `loud-laptop-fan`.
 
 ```json
 {
@@ -8,15 +8,17 @@
 }
 ```
 
-The topic is two to four lowercase words joined by hyphens, from the first 1000 characters of the prompt. An empty prompt, or a model that gives no answer, leaves the session unnamed. A session that already has a name is left alone.
+- The topic is two to four lowercase words joined by hyphens, from the first 1000 characters of the prompt.
+- An empty prompt, or a model that gives no answer, leaves the session unnamed.
+- A session that already has a name is left alone.
 
 ## Options
 
-| Option  | Default                                              | Description                                                                                                                                               |
-| ------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ask`   | `auto`                                               | The model to ask: `auto` for the host's small model, `none` to ask nothing, or a command that reads the question on standard input and prints the answer. |
-| `model` | `{"claude": "haiku", "copilot": "claude-haiku-4.5"}` | The model that `auto` asks for each host: `claude` in Claude Code and `copilot` in Copilot CLI. Set one host to keep the other's default.                 |
-| `cache` | `~/.cache/agent-baby-names`                          | The folder that the model runs in, which can be shared with other strategies. `topic` stores nothing there, and every new session asks the model again.   |
+| Option  | Default                                              | Description                                                                                                                             |
+| ------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `ask`   | `auto`                                               | `auto` for the host's small model, `none` to ask nothing, or a command that reads the question on standard input and prints the answer. |
+| `model` | `{"claude": "haiku", "copilot": "claude-haiku-4.5"}` | The model that `auto` asks in Claude Code and in Copilot CLI. Set one host to keep the other's default.                                 |
+| `cache` | `~/.cache/agent-baby-names`                          | The folder the model runs in, which other strategies can share. `topic` stores nothing there, so every new session asks again.          |
 
 ## Examples
 

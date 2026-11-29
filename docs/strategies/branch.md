@@ -1,6 +1,6 @@
 # Branch
 
-`branch` names a session after the Git branch its checkout is on, without the part up to the last slash, such as `fix-login` for `dblock/fix-login`. It asks no model and keeps no cache.
+`branch` names a session after its Git branch, such as `fix-login` for `dblock/fix-login`. It asks no model and keeps no cache.
 
 ```json
 {
@@ -11,7 +11,11 @@
 }
 ```
 
-A branch names one task, so sessions in the worktrees of one repository get different names, where [`repo`](repo.md) gives them all the repository's name. On a default branch, a detached HEAD, or outside a checkout, `branch` names nothing, so list a strategy after it to name those sessions, such as `repo` in this example. To show the repository too, follow it with [`format`](format.md) and `"{repo}/{name}"`. A session that already has a name is left alone.
+- It drops the part of the branch up to the last slash, unless `full` is `true`.
+- Sessions in the worktrees of one repository get different names, where [`repo`](repo.md) gives them all the repository's name.
+- On an ignored branch, a detached HEAD, or outside a checkout, it names nothing, so list a strategy after it, such as `repo` here.
+- To show the repository too, follow it with [`format`](format.md) and `"{repo}/{name}"`.
+- A session that already has a name is left alone.
 
 ## Options
 

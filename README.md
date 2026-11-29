@@ -4,7 +4,7 @@
 
 [![Test](https://github.com/dblock/agent-baby-names/actions/workflows/test.yml/badge.svg)](https://github.com/dblock/agent-baby-names/actions/workflows/test.yml) [![Lint](https://github.com/dblock/agent-baby-names/actions/workflows/lint.yml/badge.svg)](https://github.com/dblock/agent-baby-names/actions/workflows/lint.yml) [![Package](https://github.com/dblock/agent-baby-names/actions/workflows/package.yml/badge.svg)](https://github.com/dblock/agent-baby-names/actions/workflows/package.yml)
 
-A plugin for Claude Code and GitHub Copilot CLI that names each new session after the project it works on, such as `📧 gmail-toggle`, using a naming strategy you can choose or write yourself. Read the [introductory blog post](https://code.dblock.org/2026/11/27/naming-claude-code-and-copilot-sessions-after-their-project.html) for the story behind it.
+A plugin for Claude Code and GitHub Copilot CLI that names each new session after what it works on, such as `📧 gmail-toggle` or `🔊 loud-laptop-fan`. You choose how names are made, or write your own. Read the [introductory blog post](https://code.dblock.org/2026/11/27/naming-claude-code-and-copilot-sessions-after-their-project.html) for the story behind it.
 
 <https://github.com/user-attachments/assets/9a372d70-9a9e-41f0-8807-adb266d7e747>
 
@@ -12,7 +12,7 @@ A plugin for Claude Code and GitHub Copilot CLI that names each new session afte
 
 ## Installation
 
-The plugin needs only Bash, and uses [jq](https://jqlang.org/) to read JSON when it is installed. On Windows it runs in Git Bash, which comes with [Git for Windows](https://gitforwindows.org/); GitHub Copilot CLI runs hooks with the first `bash` on `PATH`, so set `COPILOT_BASH_PATH` to Git Bash's `bash.exe` if the WSL `bash` comes first. It is listed in the [dblock marketplace](https://github.com/dblock/agent-marketplace), which you add once.
+The plugin is in the [dblock marketplace](https://github.com/dblock/agent-marketplace), which you add once.
 
 ### Claude Code
 
@@ -21,7 +21,7 @@ claude plugin marketplace add dblock/agent-marketplace
 claude plugin install agent-baby-names@dblock
 ```
 
-Claude Code 2.1.275 and later can also install it in one step from a session with `/plugin install agent-baby-names --marketplace dblock/agent-marketplace`.
+In Claude Code 2.1.275 and later, you can also run `/plugin install agent-baby-names --marketplace dblock/agent-marketplace` in a session.
 
 ### GitHub Copilot CLI
 
@@ -32,13 +32,26 @@ copilot plugin install agent-baby-names@dblock
 
 Copilot CLI runs plugin hooks only in folders you have trusted.
 
+### Requirements
+
+- Bash. [jq](https://jqlang.org/) is used when it is installed, but it isn't required.
+- On Windows, Git Bash, which comes with [Git for Windows](https://gitforwindows.org/). If the WSL `bash` comes first on `PATH`, set `COPILOT_BASH_PATH` to Git Bash's `bash.exe` for Copilot CLI.
+
 ## Usage
 
-Start a session and send a prompt. The first prompt of a session without a name gives it one, and later prompts and sessions you have named yourself are left alone until you ask for a new name.
+Start a session and send a prompt. The first prompt names the session, such as `🔊 loud-laptop-fan` for "why is my laptop so loud". By default, the host's small model, such as Haiku, writes the topic and picks the emoji.
 
-To name a session again, type `/babyname`, the plugin's [`babyname`](skills/babyname/SKILL.md) skill, or `agent baby name`, followed by a few words about the session, such as `/babyname the lint cache`. The configured strategies name the session after those words, and the agent only confirms it. To name a session from its conversation, use the host's own `/rename`.
+Sessions that already have a name are left alone, unless you ask for a new one with `/babyname`, the plugin's [`babyname`](skills/babyname/SKILL.md) skill:
 
-By default, a session is named after a short topic of its first prompt, with an emoji, such as `🔊 loud-laptop-fan` for "why is my laptop so loud". The topic and emoji come from the host's small model, Haiku; use the `repo` strategy to name sessions after their repository without asking a model.
+| Type                 | To                                                                        |
+| -------------------- | ------------------------------------------------------------------------- |
+| `/babyname <words>`  | Name the session again after a few words, such as `/babyname lint cache`. |
+| `/babyname --config` | See the configuration, with an explanation of each strategy.              |
+| `/babyname --init`   | Create a configuration file, then change it with the agent's help.        |
+| `/babyname --list`   | See the built-in strategies, marking the ones you use.                    |
+| `/babyname --help`   | See these requests.                                                       |
+
+You can type `agent baby name` instead of `/babyname`. To name a session from its conversation instead, use the host's own `/rename`.
 
 ### Examples
 
@@ -52,7 +65,7 @@ By default, a session is named after a short topic of its first prompt, with an 
 
 ## Configuration
 
-Configuration is optional and lives in `~/.config/agent-baby-names/config.json`, or under `XDG_CONFIG_HOME` when it is set. Set `AGENT_BABY_NAMES_CONFIG` to use another file. Type `/babyname --config` in a session, or run `agent-baby-names --config`, to check the configuration and see the file, strategies, and options in effect. Type `/babyname --init`, or run `agent-baby-names --init`, to write a file with the default strategies to start from, unless there is one; in a session, the agent then asks how you would like to change it. Type `/babyname --list`, or run `agent-baby-names --list`, to see the bundled strategies with a line about each, marking the ones you use, and `/babyname --help` for the requests it understands.
+Configuration is optional. It lives in `~/.config/agent-baby-names/config.json`, under `XDG_CONFIG_HOME` when that is set, or in the file that `AGENT_BABY_NAMES_CONFIG` names. Type `/babyname --init` to create one.
 
 ```json
 {
@@ -63,26 +76,46 @@ Configuration is optional and lives in `~/.config/agent-baby-names/config.json`,
 }
 ```
 
-`strategy` is a strategy or a list of strategies, each the name of a built-in strategy below or the path to [your own strategy](docs/strategies/custom.md), any executable that prints a name. The strategies run in order, and each one gets the name so far and keeps it or changes it, so this example names a session after a checkout in `~/code` that the prompt mentions or that it runs in, else a topic, and then puts an emoji before the name. `strategies` holds each strategy's options under its name. See [Recipes](docs/recipes.md) for more combinations.
+| Key          | Value                                                                                                          | Default              |
+| ------------ | -------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `strategy`   | A strategy or a list of them: a built-in strategy below, or the path to [your own](docs/strategies/custom.md). | `["topic", "emoji"]` |
+| `strategies` | The options of each strategy, under its name.                                                                  | `{}`                 |
+
+The strategies run in order. Each one gets the name so far and keeps it, changes it, or gives one. The example above:
+
+1. `git-clone` names the session after a checkout in `~/code` that the prompt mentions, or the one it runs in.
+2. `topic` writes a topic when there is no checkout.
+3. `emoji` puts an emoji before the name.
+
+See [Recipes](docs/recipes.md) for more combinations. The same requests also work outside a session: `agent-baby-names --config`, `--init`, `--list`, and `--help`.
 
 ### Built-in Strategies
 
-- [`baby-name`](docs/strategies/baby-name.md) picks a baby name, such as `Olivia`, without a model.
-- [`branch`](docs/strategies/branch.md) uses the Git branch the session runs on.
-- [`directory`](docs/strategies/directory.md) uses the folder the session runs in.
-- [`emoji`](docs/strategies/emoji.md) adds an emoji, such as `👋 hello-world`.
-- [`format`](docs/strategies/format.md) rewrites the name with a template, such as `{repo}: {name}`.
-- [`git-clone`](docs/strategies/git-clone.md) uses a checkout named in the prompt, else the current one.
-- [`github-repo`](docs/strategies/github-repo.md) uses one of your GitHub repositories named in the prompt.
-- [`issue`](docs/strategies/issue.md) uses a GitHub issue or pull request named in the prompt.
-- [`pick`](docs/strategies/pick.md) asks a model to pick the best name that other strategies give, or to write a topic.
-- [`prompt`](docs/strategies/prompt.md) asks a model a question that you write.
-- [`repo`](docs/strategies/repo.md) uses the repository the session runs in.
-- [`rules`](docs/strategies/rules.md) uses the first of your rules that matches the prompt or folder.
-- [`tmux`](docs/strategies/tmux.md) renames the tmux window after the session.
-- [`topic`](docs/strategies/topic.md) asks a model for a short topic.
-- [`truncate`](docs/strategies/truncate.md) shortens a long name, with an ellipsis.
-- [`unique`](docs/strategies/unique.md) numbers a name given to another session recently, such as `hello-world-2`.
+These give a session a name, when the strategies before them gave none:
+
+| Strategy                                        | Names a session                                                  | Asks a model |
+| ----------------------------------------------- | ---------------------------------------------------------------- | ------------ |
+| [`topic`](docs/strategies/topic.md)             | After a short topic of its prompt, such as `loud-laptop-fan`.    | Yes          |
+| [`repo`](docs/strategies/repo.md)               | After the Git repository it runs in.                             | No           |
+| [`git-clone`](docs/strategies/git-clone.md)     | After a checkout that the prompt mentions, else the current one. | No           |
+| [`github-repo`](docs/strategies/github-repo.md) | After one of your GitHub repositories that the prompt mentions.  | No           |
+| [`issue`](docs/strategies/issue.md)             | After a GitHub issue or pull request that the prompt mentions.   | No           |
+| [`branch`](docs/strategies/branch.md)           | After the Git branch it runs on.                                 | No           |
+| [`directory`](docs/strategies/directory.md)     | After the folder it runs in.                                     | No           |
+| [`rules`](docs/strategies/rules.md)             | With the first of your rules that matches its prompt or folder.  | No           |
+| [`baby-name`](docs/strategies/baby-name.md)     | With a baby name, such as `Olivia`.                              | No           |
+| [`prompt`](docs/strategies/prompt.md)           | With the answer to a question that you write.                    | Yes          |
+| [`pick`](docs/strategies/pick.md)               | With the best name from other strategies, or a topic.            | Yes          |
+
+These change the name that the strategies before them gave:
+
+| Strategy                                  | Does                                                                       | Asks a model |
+| ----------------------------------------- | -------------------------------------------------------------------------- | ------------ |
+| [`emoji`](docs/strategies/emoji.md)       | Adds an emoji, such as `👋 hello-world`.                                   | Yes          |
+| [`format`](docs/strategies/format.md)     | Rewrites the name with a template, such as `{repo}: {name}`.               | No           |
+| [`truncate`](docs/strategies/truncate.md) | Shortens a long name, with an ellipsis.                                    | No           |
+| [`unique`](docs/strategies/unique.md)     | Numbers a name given to another session recently, such as `hello-world-2`. | No           |
+| [`tmux`](docs/strategies/tmux.md)         | Renames the tmux window after the session.                                 | No           |
 
 ## Contributing
 

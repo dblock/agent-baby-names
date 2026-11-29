@@ -1,6 +1,6 @@
 # Repo
 
-`repo` names a session after the Git repository it runs in, such as `hello-world` for a session in `~/source/hello-world/master/lib`. It asks no model, keeps no cache, and has no options.
+`repo` names a session after the Git repository it runs in, such as `hello-world`. It asks no model, keeps no cache, and has no options.
 
 ```json
 {
@@ -8,11 +8,13 @@
 }
 ```
 
-The name is the last part of the checkout's `origin` remote URL, else its `upstream` remote URL, so checkouts and worktrees of a repository share its name whatever their folders are called. A checkout without a remote is named after its top folder, and a folder outside a checkout after itself. A session that already has a name is left alone.
+- The name is the last part of the checkout's `origin` remote URL, else its `upstream` remote URL, so checkouts and worktrees of a repository share its name whatever their folders are called.
+- A checkout without a remote is named after its top folder, and a folder outside a checkout after itself.
+- A session that already has a name is left alone.
 
 ## Examples
 
-The prompt does not matter to `repo`, only the folder the session runs in.
+Only the folder the session runs in matters, not the prompt.
 
 | Working folder                                     | Name          |
 | -------------------------------------------------- | ------------- |
