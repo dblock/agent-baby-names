@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 (Next)
+
+- Your contribution here.
+
 ## 0.4.0 (2026/11/29)
 
 - [#43](https://github.com/dblock/agent-baby-names/pull/43): Name a session again with `/babyname` or `agent baby name` followed by a few words about it - [@dblock](https://github.com/dblock).
