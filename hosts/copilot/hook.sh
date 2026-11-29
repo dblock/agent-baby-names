@@ -15,37 +15,37 @@ copilot_home="${COPILOT_HOME:-$HOME/.copilot}"
 seen_dir="$copilot_home/agent-baby-names/sessions"
 # shellcheck source=lib/json
 source "$root/lib/json"
-# shellcheck source=lib/rename
-source "$root/lib/rename"
+# shellcheck source=lib/babyname
+source "$root/lib/babyname"
 
-# Prints additionalContext that asks the agent to rename the session.
+# Prints additionalContext that asks the agent to name the session.
 reply() {
   printf '{"additionalContext":%s}\n' "$(json_string "$1")"
 }
 
 babyname() {
   local context
-  case "$rename_hint" in
-    --config | --init) context="$(rename_config "$root" "$rename_hint")" && reply "$context" ;;
-    --list) context="$(rename_list "$root")" && reply "$context" ;;
-    --version) context="$(rename_version "$root")" && reply "$context" ;;
-    "" | --*) reply "$(rename_usage "$root")" ;;
-    *) rename ;;
+  case "$babyname_args" in
+    --config | --init) context="$(babyname_config "$root" "$babyname_args")" && reply "$context" ;;
+    --list) context="$(babyname_list "$root")" && reply "$context" ;;
+    --version) context="$(babyname_version "$root")" && reply "$context" ;;
+    "" | --*) reply "$(babyname_usage "$root")" ;;
+    *) name_session ;;
   esac
 }
 
 # Names the session again after the text of the request.
-rename() {
+name_session() {
   local title context
-  title="$(printf '{"prompt":%s,"cwd":%s}' "$(json_string "$rename_hint")" "$(json_string "$cwd")" |
+  title="$(printf '{"prompt":%s,"cwd":%s}' "$(json_string "$babyname_args")" "$(json_string "$cwd")" |
     "$root/bin/agent-baby-names" --host copilot 2>/dev/null)"
   [[ -n "$title" ]] || return 0
-  # A session renamed on its first prompt is not named again on its next one.
+  # A session named on its first prompt is not named again on its next one.
   mkdir -p "$seen_dir" 2>/dev/null && touch "$seen_dir/$session_id" 2>/dev/null
-  context="The user asked agent-baby-names to rename this session."
-  context+=" Call rename_session with name $(json_string "$title"), then reply only \"Renamed the session to $title.\""
+  context="The user asked agent-baby-names to name this session."
+  context+=" Call rename_session with name $(json_string "$title"), then reply only \"Named the session $title.\""
   context+=" and do nothing else."
-  context+=" If rename_session is unavailable or leaves the name unchanged, say that the session could not be renamed."
+  context+=" If rename_session is unavailable or leaves the name unchanged, say that the session could not be named."
   reply "$context"
 }
 
@@ -55,7 +55,7 @@ main() {
   json_read sessionId prompt cwd <<<"$input" 2>/dev/null || return 0
   session_id="${sessionId//[!A-Za-z0-9._-]/_}"
   [[ -n "$session_id" ]] || return 0
-  if rename_requested "$prompt"; then
+  if babyname_requested "$prompt"; then
     babyname
     return 0
   fi
@@ -68,7 +68,8 @@ main() {
 
   title="$("$root/bin/agent-baby-names" --host copilot <<<"$input" 2>/dev/null)"
   [[ -n "$title" ]] || return 0
-  context="Before anything else, call rename_session with name $(json_string "$title"). Do not mention the rename."
+  context="Before anything else, call rename_session with name $(json_string "$title")."
+  context+=" Do not mention naming the session."
   context+=" If rename_session is unavailable or leaves the name unchanged, continue without it."
   reply "$context"
 }

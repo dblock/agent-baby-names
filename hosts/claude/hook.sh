@@ -8,7 +8,7 @@
 set -uo pipefail
 
 IFS= read -r -d '' input
-# A /babyname or agent baby name request starts the prompt, in any case; lib/rename checks it exactly.
+# A /babyname or agent baby name request starts the prompt, in any case; lib/babyname checks it exactly.
 phrase='[Aa][Gg][Ee][Nn][Tt][[:space:]]+[Bb][Aa][Bb][Yy][[:space:]]+[Nn][Aa][Mm][Ee]'
 request="\"prompt\"[[:space:]]*:[[:space:]]*\"[[:space:]]*(/[Bb][Aa][Bb][Yy][Nn][Aa][Mm][Ee]|$phrase)[^[:alnum:]]"
 action=""
@@ -24,8 +24,8 @@ command -v cygpath >/dev/null && script="$(cygpath -u "$script")"
 root="$(cd "$(dirname "$(readlink -f "$script")")/../.." && pwd)"
 # shellcheck source=lib/json
 source "$root/lib/json"
-# shellcheck source=lib/rename
-source "$root/lib/rename"
+# shellcheck source=lib/babyname
+source "$root/lib/babyname"
 
 # Prints additionalContext for the model.
 reply() {
@@ -36,28 +36,28 @@ reply() {
 babyname() {
   local prompt="" cwd="" context
   json_read prompt cwd <<<"$input" 2>/dev/null || return 0
-  rename_requested "$prompt" || {
+  babyname_requested "$prompt" || {
     main
     return 0
   }
-  case "$rename_hint" in
-    --config | --init) context="$(rename_config "$root" "$rename_hint")" && reply "" "$context" ;;
-    --list) context="$(rename_list "$root")" && reply "" "$context" ;;
-    --version) context="$(rename_version "$root")" && reply "" "$context" ;;
-    "" | --*) reply "" "$(rename_usage "$root")" ;;
-    *) rename "$cwd" ;;
+  case "$babyname_args" in
+    --config | --init) context="$(babyname_config "$root" "$babyname_args")" && reply "" "$context" ;;
+    --list) context="$(babyname_list "$root")" && reply "" "$context" ;;
+    --version) context="$(babyname_version "$root")" && reply "" "$context" ;;
+    "" | --*) reply "" "$(babyname_usage "$root")" ;;
+    *) name_session "$cwd" ;;
   esac
 }
 
 # Names the session again after the text of the request, in the folder given.
-rename() {
+name_session() {
   local title context
-  title="$(printf '{"prompt":%s,"cwd":%s}' "$(json_string "$rename_hint")" "$(json_string "$1")" |
+  title="$(printf '{"prompt":%s,"cwd":%s}' "$(json_string "$babyname_args")" "$(json_string "$1")" |
     "$root/bin/agent-baby-names" --host claude 2>/dev/null)"
   [[ -n "$title" ]] || return 0
-  # Claude Code ignores sessionTitle when a hook blocks the prompt, so the model confirms the rename instead.
-  context="agent-baby-names renamed this session to \"$title\" at the user's request."
-  context+=" Reply only \"Renamed the session to $title.\" and do nothing else."
+  # Claude Code ignores sessionTitle when a hook blocks the prompt, so the model confirms the name instead.
+  context="agent-baby-names named this session \"$title\" at the user's request."
+  context+=" Reply only \"Named the session $title.\" and do nothing else."
   reply ",\"sessionTitle\":$(json_string "$title")" "$context"
 }
 

@@ -59,9 +59,9 @@ copilot() {
   [ "$status" -eq 0 ] && [ -z "$output" ]
 }
 
-@test "Copilot CLI: asks the agent to rename a new session" {
+@test "Copilot CLI: asks the agent to name a new session" {
   out="$(NAME='🧪 hello-world' copilot s1 'speed up the hello-world CI')"
-  [ "$(jq -r .additionalContext <<<"$out")" = 'Before anything else, call rename_session with name "🧪 hello-world". Do not mention the rename. If rename_session is unavailable or leaves the name unchanged, continue without it.' ]
+  [ "$(jq -r .additionalContext <<<"$out")" = 'Before anything else, call rename_session with name "🧪 hello-world". Do not mention naming the session. If rename_session is unavailable or leaves the name unchanged, continue without it.' ]
   grep -qxF 'input={"prompt":"speed up the hello-world CI","cwd":"/work","host":"copilot","name":""}' "$STUB_LOG"
 }
 

@@ -13,7 +13,7 @@ echo "$(cat)" >>"$STUB_LOG"
 printf '%b\n' "${REPLY-ticket-42-hello-world}"
 ASK
   options="$(jq -cn --arg cache "$tmp/strategy-cache" --arg ask "$tmp/ask" \
-    '{cache: $cache, ask: $ask, template: "Rename {name} for {prompt} in {cwd} on {host}."}')"
+    '{cache: $cache, ask: $ask, template: "Name {name} for {prompt} in {cwd} on {host}."}')"
 }
 
 name() {
@@ -28,12 +28,12 @@ asked() {
 
 @test "the template's placeholders become the input, and the answer becomes the name" {
   [ "$(name "fix ticket 42")" = "ticket-42-hello-world" ]
-  grep -qxF 'Rename hello-world for fix ticket 42 in /work on claude.' "$STUB_LOG"
+  grep -qxF 'Name hello-world for fix ticket 42 in /work on claude.' "$STUB_LOG"
 }
 
 @test "placeholders inside the prompt are not replaced again, and & is kept" {
   name 'say {name} & {host}' >/dev/null
-  grep -qxF 'Rename hello-world for say {name} & {host} in /work on claude.' "$STUB_LOG"
+  grep -qxF 'Name hello-world for say {name} & {host} in /work on claude.' "$STUB_LOG"
 }
 
 @test "braces that are not placeholders are kept" {
@@ -58,7 +58,7 @@ asked() {
 
 @test "it runs without a name so far" {
   [ "$(name "fix ticket 42" "$options" "")" = "ticket-42-hello-world" ]
-  grep -qxF 'Rename  for fix ticket 42 in /work on claude.' "$STUB_LOG"
+  grep -qxF 'Name  for fix ticket 42 in /work on claude.' "$STUB_LOG"
 }
 
 @test "without a template it asks nothing and keeps the name" {
