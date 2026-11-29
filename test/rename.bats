@@ -7,7 +7,8 @@ setup() {
   common_setup
   claude_hook="$root/hosts/claude/hook.sh"
   copilot_hook="$root/hosts/copilot/hook.sh"
-  usage='The user asked agent-baby-names how to use it, with --help, without saying what this session is about, or with an option that it does not have. Reply only "Type /babyname or agent baby name followed by a few words about this session to name it after them, /babyname --config to see the configuration, /babyname --init to set one up, /babyname --list to see the strategies, or /rename to have the host name it from the conversation." and do nothing else.'
+  version="$(sed -n 's/^VERSION="\(.*\)"$/\1/p' "$root/bin/agent-baby-names")"
+  usage="The user asked agent-baby-names how to use it, with --help, without saying what this session is about, or with an option that it does not have. Reply only \"This is agent-baby-names $version. Type /babyname or agent baby name followed by a few words about this session to name it after them, /babyname --config to see the configuration, /babyname --init to set one up, /babyname --list to see the strategies, /babyname --version to see the version, or /rename to have the host name it from the conversation.\" and do nothing else."
   # A strategy that records its prompt and answers with NAME.
   script "$tmp/record.sh" <<'STRATEGY'
 #!/bin/bash
@@ -113,6 +114,14 @@ Options: {}" ]
 
 $tmp/config.json already exists, so it is unchanged.
 Config file: $tmp/config.json"* ]]
+}
+
+@test "Claude Code and Copilot CLI: give the version for --version" {
+  [ -n "$version" ]
+  out="$(claude '/babyname --version' 'old-name')"
+  [ "$(jq -r '.hookSpecificOutput.sessionTitle // "none"' <<<"$out")" = 'none' ]
+  [ "$(jq -r .hookSpecificOutput.additionalContext <<<"$out")" = "The user asked which version of agent-baby-names this is. Reply only \"This is agent-baby-names $version.\" and do nothing else." ]
+  [ "$(copilot 'agent baby name --version' | jq -r .additionalContext)" = "The user asked which version of agent-baby-names this is. Reply only \"This is agent-baby-names $version.\" and do nothing else." ]
 }
 
 @test "Claude Code and Copilot CLI: list the strategies for --list" {

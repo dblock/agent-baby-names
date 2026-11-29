@@ -43,13 +43,14 @@ Start a session and send a prompt. The first prompt names the session, such as `
 
 Sessions that already have a name are left alone, unless you ask for a new one with `/babyname`, the plugin's [`babyname`](skills/babyname/SKILL.md) skill:
 
-| Type                 | To                                                                        |
-| -------------------- | ------------------------------------------------------------------------- |
-| `/babyname <words>`  | Name the session again after a few words, such as `/babyname lint cache`. |
-| `/babyname --config` | See the configuration, with an explanation of each strategy.              |
-| `/babyname --init`   | Create a configuration file, then change it with the agent's help.        |
-| `/babyname --list`   | See the built-in strategies, marking the ones you use.                    |
-| `/babyname --help`   | See these requests.                                                       |
+| Type                  | To                                                                        |
+| --------------------- | ------------------------------------------------------------------------- |
+| `/babyname <words>`   | Name the session again after a few words, such as `/babyname lint cache`. |
+| `/babyname --config`  | See the configuration, with an explanation of each strategy.              |
+| `/babyname --init`    | Create a configuration file, then change it with the agent's help.        |
+| `/babyname --list`    | See the built-in strategies, marking the ones you use.                    |
+| `/babyname --version` | See the version.                                                          |
+| `/babyname --help`    | See the version and these requests.                                       |
 
 You can type `agent baby name` instead of `/babyname`. To name a session from its conversation instead, use the host's own `/rename`.
 
@@ -87,7 +88,7 @@ The strategies run in order. Each one gets the name so far and keeps it, changes
 2. `topic` writes a topic when there is no checkout.
 3. `emoji` puts an emoji before the name.
 
-See [Recipes](docs/recipes.md) for more combinations. The same requests also work outside a session: `agent-baby-names --config`, `--init`, `--list`, and `--help`.
+See [Recipes](docs/recipes.md) for more combinations. The same requests also work outside a session: `agent-baby-names --config`, `--init`, `--list`, `--version`, and `--help`.
 
 ### Built-in Strategies
 
