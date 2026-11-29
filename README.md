@@ -107,7 +107,7 @@ These name a session, unless an earlier strategy already did:
 | [`prompt`](docs/strategies/prompt.md)           | With the answer to a question that you write.                    | Yes          |
 | [`pick`](docs/strategies/pick.md)               | With the best name from other strategies, or a topic.            | Yes          |
 
-These change a name that an earlier strategy gave:
+These change a name that an earlier strategy produced:
 
 | Strategy                                  | Does                                                                       | Asks a model |
 | ----------------------------------------- | -------------------------------------------------------------------------- | ------------ |
