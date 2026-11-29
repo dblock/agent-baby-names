@@ -94,12 +94,13 @@ Claude Code ignores `sessionTitle` from a hook that blocks the prompt, so the Cl
 
 Text after the request that starts with `--` is an option rather than words for a name, so that more can follow.
 
-| Option     | What it does                                                                                                                                                                     |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--config` | Asks the agent to show and explain what `agent-baby-names --config` prints: the config file, the strategy list, and the strategies' options, or the error that stops them.       |
-| `--init`   | Writes the defaults, `{"strategy": ["topic", "emoji"]}`, when there is no config file, then shows and explains it like `--config` and asks how the user would like to change it. |
-| `--list`   | Asks the agent to show what `agent-baby-names --list` prints: each bundled strategy with the first sentence of its documentation, marking those the configuration lists.         |
-| `--help`   | Gets the same usage reply as a request without words, as does an unknown option.                                                                                                 |
+| Option      | What it does                                                                                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--config`  | Asks the agent to show and explain what `agent-baby-names --config` prints: the config file, the strategy list, and the strategies' options, or the error that stops them.       |
+| `--init`    | Writes the defaults, `{"strategy": ["topic", "emoji"]}`, when there is no config file, then shows and explains it like `--config` and asks how the user would like to change it. |
+| `--list`    | Asks the agent to show what `agent-baby-names --list` prints: each bundled strategy with the first sentence of its documentation, marking those the configuration lists.         |
+| `--version` | Asks the agent to give the version that `agent-baby-names --version` prints, so the user can tell which release the host loaded.                                                 |
+| `--help`    | Gets the same usage reply as a request without words, as does an unknown option, starting with the version.                                                                      |
 
 For `--config`, the model shows the output verbatim and explains it short and simple: a line for each strategy in order with what its options change and one example name, or how to fix the error. It reads the strategies' documentation in `docs/strategies`, which ships with the plugin. This surfaces errors that the hook otherwise hides. A Claude Code hook that blocks the prompt could show the text without a model, but could not explain it, and Claude Code adds a header and the prompt around it.
 
