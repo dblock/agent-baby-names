@@ -7,6 +7,13 @@
       .head { fill: #d0d7de; stroke: #d0d7de; }
       .face { fill: #1a7f37; stroke: #1a7f37; }
     }
+    .cursor { animation: cursor 5s infinite; }
+    .smile { opacity: 0; animation: smile 5s infinite; }
+    @keyframes cursor { 0%, 85%, 95%, 100% { opacity: 1; } 86%, 94% { opacity: 0; } }
+    @keyframes smile { 0%, 85%, 95%, 100% { opacity: 0; } 86%, 94% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .cursor, .smile { animation: none; }
+    }
   </style>
   <g transform="translate(128,148)">
     <g class="head">
@@ -17,7 +24,8 @@
     </g>
     <g class="face">
       <path d="M-38 -16 l18 14 l-18 14" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="2" y="4" width="34" height="9" rx="2" stroke="none"/>
+      <rect class="cursor" x="2" y="4" width="34" height="9" rx="2" stroke="none"/>
+      <path class="smile" d="M6 12 Q19 -6 32 12" fill="none" stroke-width="8" stroke-linecap="round"/>
     </g>
   </g>
 </svg>
