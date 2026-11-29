@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 (Next)
+## 0.4.0 (2026/11/29)
 
 - [#43](https://github.com/dblock/agent-baby-names/pull/43): Name a session again with `/babyname` or `agent baby name` followed by a few words about it - [@dblock](https://github.com/dblock).
 - [#44](https://github.com/dblock/agent-baby-names/pull/44): Show the configuration in effect with `/babyname --config` or `agent-baby-names --config` - [@dblock](https://github.com/dblock).
@@ -9,7 +9,6 @@
 - [#48](https://github.com/dblock/agent-baby-names/pull/48): List the bundled strategies with `/babyname --list` or `agent-baby-names --list` - [@dblock](https://github.com/dblock).
 - [#50](https://github.com/dblock/agent-baby-names/pull/50): Make the README and documentation easier to read, with tables and lists - [@dblock](https://github.com/dblock).
 - [#51](https://github.com/dblock/agent-baby-names/pull/51): Make the baby in the logo cry now and then - [@dblock](https://github.com/dblock).
-- Your contribution here.
 
 ## 0.3.0 (2026/11/28)
 
