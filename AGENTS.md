@@ -4,7 +4,7 @@ Read [CONTRIBUTING](CONTRIBUTING.md) and [DESIGN](DESIGN.md) first.
 
 ## Project
 
-Agent Baby Names is a Claude Code and GitHub Copilot CLI plugin that names a new session on its first prompt, with a configurable naming strategy, and names it again when the user asks with `/babyname` or `agent baby name`, which also show the configuration with `--config` and write a starter one with `--init`. Non-goals: other agents, renaming sessions that already have a name without being asked, and plugin settings screens.
+Agent Baby Names is a Claude Code and GitHub Copilot CLI plugin that names a new session on its first prompt, with a configurable naming strategy, and names it again when the user asks with `/babyname` or `agent baby name`, which also show the configuration with `--config` write a starter one with `--init`, and list the strategies with `--list`. Non-goals: other agents, renaming sessions that already have a name without being asked, and plugin settings screens.
 
 - `bin/agent-baby-names` is the core; `hosts/` holds the per-host hooks, `strategies/` the bundled strategies, `lib/json` the JSON helpers, with jq or `lib/json.awk`, `lib/strategy` the input, options, and model helpers that the bundled strategies share, `lib/repos` the code that the `git-clone` and `github-repo` strategies share, `lib/run` the code that runs a strategy, which the core and `pick` share, and `lib/ask` the helper that asks a host's model.
 - `hooks/hooks.json` registers the Claude Code hook and `hooks/copilot.json` the Copilot CLI hook.

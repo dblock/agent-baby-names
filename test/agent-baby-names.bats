@@ -107,6 +107,35 @@ Options: {}" ]
   [ "$stderr" = "agent-baby-names: Could not write $tmp/file/config.json." ]
 }
 
+@test "--list lists every bundled strategy with its description, marking the default ones without a configuration" {
+  run --separate-stderr "$bin" --list </dev/null
+  [ "$status" -eq 0 ] && [ -z "$stderr" ]
+  # Bats leaves out the empty line before the footer.
+  [ "${#lines[@]}" -eq "$(($(find "$root/strategies" -name strategy.sh | wc -l) + 1))" ]
+  # shellcheck disable=SC2016 # The backticks are Markdown code, not command substitution.
+  [ "${lines[0]}" = 'baby-name      names a session with a baby name, such as `Olivia`, picked from a list of 147 given names.' ]
+  [[ "$output" == *$'\nemoji *        puts an emoji before the name a session already has,'* ]]
+  [[ "$output" == *$'\ntopic *        names a session after a short topic'* ]]
+  [[ "$output" == *$'\nrepo           names a session after the Git repository it runs in,'* ]]
+  [ "${lines[${#lines[@]}-1]}" = "* is in the configuration. A strategy can also be a program of your own: see $root/docs/strategies/custom.md." ]
+  for strategy in "$root"/strategies/*/; do
+    strategy="${strategy%/}"
+    [[ "$output" == *$'\n'"${strategy##*/} "* || "$output" == "${strategy##*/} "* ]]
+  done
+}
+
+@test "--list marks the configured strategies, even in a configuration that cannot run" {
+  config "{\"strategy\": \"repo\"}"
+  run "$bin" --list
+  [ "$status" -eq 0 ] && [ "$(grep -c ' \* ' <<<"$output")" -eq 1 ] && [[ "$output" == *$'\nrepo *  '* ]]
+  config "{\"strategy\": [\"unique\", \"$tmp/record.sh\", \"nope\"], \"strategies\": [1]}"
+  run "$bin" --list
+  [ "$status" -eq 0 ] && [ "$(grep -c ' \* ' <<<"$output")" -eq 1 ] && [[ "$output" == *$'\nunique *  '* ]]
+  config '[1]'
+  run "$bin" --list
+  [ "$status" -eq 0 ] && [ "$(grep -c ' \* ' <<<"$output")" -eq 2 ]
+}
+
 @test "the package, the manifests, and the script share one version" {
   version="$(jq -r .version <"$root/package.json")"
   [ "$("$bin" --version)" = "agent-baby-names $version" ]

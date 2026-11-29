@@ -3,8 +3,8 @@
 # session name, so this asks the agent to pass the name to its rename_session tool. Later prompts and resumed
 # sessions are left alone, remembered by session ID for 90 days, unless the prompt is a /babyname or agent baby name
 # request: then it names the session again after the text that follows, shows the configuration for --config, or
-# writes a configuration file for --init, unless there is one, and shows it. It never fails the prompt: on any error
-# it prints nothing and exits 0.
+# writes a configuration file for --init, unless there is one, and shows it, or lists the strategies for --list. It
+# never fails the prompt: on any error it prints nothing and exits 0.
 set -uo pipefail
 
 script="${BASH_SOURCE[0]}"
@@ -27,6 +27,7 @@ babyname() {
   local context
   case "$rename_hint" in
     --config | --init) context="$(rename_config "$root" "$rename_hint")" && reply "$context" ;;
+    --list) context="$(rename_list "$root")" && reply "$context" ;;
     "" | --*) reply "$(rename_usage)" ;;
     *) rename ;;
   esac
