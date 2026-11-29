@@ -1,6 +1,6 @@
 # Format
 
-`format` rewrites the name a session already has with a template, such as `hello-world: loud-laptop-fan` for `loud-laptop-fan` with `"{repo}: {name}"`, so a name can show both what a session works on and where. It names nothing on its own, so list it after a strategy that gives a name, as described in [Configuration](../../README.md#configuration). It asks no model and keeps no cache.
+`format` rewrites the name so far with a template, such as `hello-world: loud-laptop-fan`. It names nothing on its own, so list it after a strategy that gives a name, as described in [Configuration](../../README.md#configuration). It asks no model and keeps no cache.
 
 ```json
 {

@@ -46,7 +46,7 @@ Name a session after the GitHub issue or pull request its prompt mentions, such 
 
 ## Without a Model
 
-Name sessions without sending the prompt to a model, after the repository, numbered when several run in a day, such as `hello-world-2`, with the tmux window renamed to match:
+Name sessions after the repository without sending the prompt to a model, numbered when several run in a day, such as `hello-world-2`, and rename the tmux window to match:
 
 ```json
 {
@@ -61,7 +61,7 @@ Name sessions without sending the prompt to a model, after the repository, numbe
 
 ## Ticket Keys
 
-Name a session after the first Jira or Linear ticket key in its prompt, such as `ABC-123`, with [your own strategy](strategies/custom.md), because ticket keys are case-sensitive and the expressions of [`rules`](strategies/rules.md) are not:
+Name a session after the first Jira or Linear ticket key in its prompt, such as `ABC-123`, with [your own strategy](strategies/custom.md). Ticket keys are case-sensitive, and the expressions of [`rules`](strategies/rules.md) are not.
 
 ```sh
 #!/bin/bash
@@ -72,7 +72,7 @@ input="$(cat)"
 json_value prompt <<<"$input" | grep -oE '\b[A-Z][A-Z0-9]+-[0-9]+\b' | head -1
 ```
 
-Saved as `~/bin/ticket` and listed first, it names "fix ABC-123" `hello-world/ABC-123` with `["~/bin/ticket", "branch", "repo", "format"]` and `"{repo}/{name}"`, and leaves prompts without a key to the strategies after it.
+Save it as `~/bin/ticket` and list it first, as in `["~/bin/ticket", "branch", "repo", "format"]` with the template `"{repo}/{name}"`, to name "fix ABC-123" `hello-world/ABC-123`. Prompts without a key are left to the strategies after it.
 
 ## Adjective and Animal
 
@@ -90,7 +90,7 @@ echo "${adjectives[RANDOM % ${#adjectives[@]}]}-${animals[RANDOM % ${#animals[@]
 
 ## A File in the Prompt
 
-A strategy can be written in any language. This one, in Python, names a session after the first file path in its prompt, such as `login.ts` for "why does src/app/login.ts crash":
+A strategy can be in any language. This Python one names a session after the first file path in its prompt, such as `login.ts` for "why does src/app/login.ts crash":
 
 ```python
 #!/usr/bin/env python3

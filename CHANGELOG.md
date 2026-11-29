@@ -7,6 +7,7 @@
 - [#46](https://github.com/dblock/agent-baby-names/pull/46): Set up a configuration file with `/babyname --init` or `agent-baby-names --init` - [@dblock](https://github.com/dblock).
 - [#47](https://github.com/dblock/agent-baby-names/pull/47): Explain the `/babyname` requests with `/babyname --help` - [@dblock](https://github.com/dblock).
 - [#48](https://github.com/dblock/agent-baby-names/pull/48): List the bundled strategies with `/babyname --list` or `agent-baby-names --list` - [@dblock](https://github.com/dblock).
+- [#50](https://github.com/dblock/agent-baby-names/pull/50): Make the README and documentation easier to read, with tables and lists - [@dblock](https://github.com/dblock).
 - Your contribution here.
 
 ## 0.3.0 (2026/11/28)
