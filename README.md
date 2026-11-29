@@ -91,7 +91,7 @@ See [Recipes](docs/recipes.md) for more combinations. The same requests also wor
 
 ### Built-in Strategies
 
-These give a session a name, when the strategies before them gave none:
+These name a session, unless an earlier strategy already did:
 
 | Strategy                                        | Names a session                                                  | Asks a model |
 | ----------------------------------------------- | ---------------------------------------------------------------- | ------------ |
@@ -107,7 +107,7 @@ These give a session a name, when the strategies before them gave none:
 | [`prompt`](docs/strategies/prompt.md)           | With the answer to a question that you write.                    | Yes          |
 | [`pick`](docs/strategies/pick.md)               | With the best name from other strategies, or a topic.            | Yes          |
 
-These change the name that the strategies before them gave:
+These change a name that an earlier strategy gave:
 
 | Strategy                                  | Does                                                                       | Asks a model |
 | ----------------------------------------- | -------------------------------------------------------------------------- | ------------ |
