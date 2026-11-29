@@ -4,7 +4,7 @@ Read [CONTRIBUTING](CONTRIBUTING.md) and [DESIGN](DESIGN.md) first.
 
 ## Project
 
-Agent Baby Names is a Claude Code and GitHub Copilot CLI plugin that names a new session on its first prompt, with a configurable naming strategy. Non-goals: other agents, renaming sessions that already have a name, and plugin settings screens.
+Agent Baby Names is a Claude Code and GitHub Copilot CLI plugin that names a new session on its first prompt, with a configurable naming strategy, and names it again when the user asks with `/babyname` or `agent baby name`. Non-goals: other agents, renaming sessions that already have a name without being asked, and plugin settings screens.
 
 - `bin/agent-baby-names` is the core; `hosts/` holds the per-host hooks, `strategies/` the bundled strategies, `lib/json` the JSON helpers, with jq or `lib/json.awk`, `lib/strategy` the input, options, and model helpers that the bundled strategies share, `lib/repos` the code that the `git-clone` and `github-repo` strategies share, `lib/run` the code that runs a strategy, which the core and `pick` share, and `lib/ask` the helper that asks a host's model.
 - `hooks/hooks.json` registers the Claude Code hook and `hooks/copilot.json` the Copilot CLI hook.
@@ -17,7 +17,7 @@ Agent Baby Names is a Claude Code and GitHub Copilot CLI plugin that names a new
 
 - Runtime code is Bash and POSIX tools such as awk and sed only, plus Git, the GitHub CLI, and tmux for the strategies that use them, with no build step; plugins run straight from a clone. jq is optional: read and write JSON only through `lib/json`, which uses jq when it is installed and `lib/json.awk` otherwise, and keep both giving the same results. Node.js is for development tools only.
 - A hook never fails the user's prompt: on any error it prints nothing and exits 0.
-- Never rename a session that already has a name.
+- Never rename a session that already has a name, unless its prompt is a rename request that `lib/rename` recognizes.
 - Scripts also run in Git Bash on Windows: take `C:\` paths apart only after `cygpath -u`, give jq files on standard input rather than as arguments, and keep LF line endings.
 - Configuration comes from the config file, not the environment, apart from `AGENT_BABY_NAMES_CONFIG`.
 - Keep the version identical in `package.json`, `bin/agent-baby-names`, and the two manifests; a test checks it, and the release workflow sets all of them.

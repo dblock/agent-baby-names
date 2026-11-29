@@ -20,6 +20,8 @@ export default [
       "prose-spellcheck": proseSpellcheck,
     },
     language: "markdown/gfm",
+    // Skills start with YAML front matter.
+    languageOptions: { frontmatter: "yaml" },
     rules: {
       ...markdown.configs.recommended[0].rules,
       ...preferences.configs.standard.rules,

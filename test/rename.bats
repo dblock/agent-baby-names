@@ -1,0 +1,83 @@
+#!/usr/bin/env bats
+
+# shellcheck source=test/test_helper.bash
+source "$BATS_TEST_DIRNAME/test_helper.bash"
+
+setup() {
+  common_setup
+  claude_hook="$root/hosts/claude/hook.sh"
+  copilot_hook="$root/hosts/copilot/hook.sh"
+  usage='The user asked agent-baby-names to rename this session without saying what it is about. Reply only "Type /babyname or agent baby name followed by a few words about this session to name it after them, or /rename to have the host name it from the conversation." and do nothing else.'
+  # A strategy that records its prompt and answers with NAME.
+  script "$tmp/record.sh" <<'STRATEGY'
+#!/bin/bash
+jq -r .prompt >"$STUB_LOG.prompt"
+printf '%s' "${NAME:-}"
+STRATEGY
+  config "{\"strategy\": \"$tmp/record.sh\"}"
+}
+
+# Runs the Claude Code hook with a prompt and an optional session title.
+claude() {
+  jq -cn --arg p "$1" --arg t "${2:-}" \
+    '{session_id: "s1", cwd: "/work", prompt: $p} + if $t == "" then {} else {session_title: $t} end' |
+    "$claude_hook"
+}
+
+# Runs the Copilot CLI hook with a prompt.
+copilot() {
+  jq -cn --arg p "$1" '{sessionId: "s1", timestamp: 1, cwd: "/work", prompt: $p}' | "$copilot_hook"
+}
+
+@test "Claude Code: renames a titled session after the text that follows the request, in any case" {
+  out="$(NAME='🧹 lint-cache' claude '/babyname  cache the lint job ' 'old-name')"
+  [ "$(cat "$STUB_LOG.prompt")" = 'cache the lint job' ]
+  [ "$out" = '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","sessionTitle":"🧹 lint-cache","additionalContext":"agent-baby-names renamed this session to \"🧹 lint-cache\" at the user'"'"'s request. Reply only \"Renamed the session to 🧹 lint-cache.\" and do nothing else."}}' ]
+  out="$(NAME='⚡ fast-ci' claude 'Agent  Baby NAME the fast CI' 'old-name')"
+  [ "$(cat "$STUB_LOG.prompt")" = 'the fast CI' ]
+  [ "$(jq -r .hookSpecificOutput.sessionTitle <<<"$out")" = '⚡ fast-ci' ]
+}
+
+@test "Claude Code: names an untitled session from a prompt that only looks like a rename" {
+  out="$(NAME='📝 rename-notes' claude 'agent baby named the file')"
+  [ "$out" = '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","sessionTitle":"📝 rename-notes"}}' ]
+  [ -z "$(NAME='x' claude 'agent baby named the file' 'old-name')" ]
+  [ -z "$(NAME='x' claude 'please agent baby name' 'old-name')" ]
+  [ -z "$(NAME='x' claude 'agent baby names are fun' 'old-name')" ]
+  [ -z "$(NAME='x' claude '/babynames' 'old-name')" ]
+  [ -z "$(NAME='x' claude '/agent-baby-names:babyname x' 'old-name')" ]
+}
+
+@test "Claude Code: explains how to rename a session after a request with no text" {
+  out="$(NAME='x' claude '/babyname' 'old-name')"
+  [ "$(jq -r .hookSpecificOutput.additionalContext <<<"$out")" = "$usage" ]
+  [ "$(jq -r '.hookSpecificOutput.sessionTitle // "none"' <<<"$out")" = 'none' ]
+  [ ! -e "$STUB_LOG.prompt" ]
+}
+
+@test "Claude Code: stays quiet when no name is found" {
+  [ -z "$(claude 'agent baby name the lint job' 'old-name')" ]
+  config '{"strategy": "nope"}'
+  run --separate-stderr claude 'agent baby name the lint job' 'old-name'
+  [ "$status" -eq 0 ] && [ -z "$output" ] && [ -z "$stderr" ]
+}
+
+@test "Copilot CLI: renames a session it named before, after the text that follows the request" {
+  NAME='first' copilot 'fix the flaky CI' >/dev/null
+  out="$(NAME='🧹 lint-cache' copilot 'agent baby name cache the lint job')"
+  [ "$(cat "$STUB_LOG.prompt")" = 'cache the lint job' ]
+  [ "$(jq -r .additionalContext <<<"$out")" = 'The user asked agent-baby-names to rename this session. Call rename_session with name "🧹 lint-cache", then reply only "Renamed the session to 🧹 lint-cache." and do nothing else. If rename_session is unavailable or leaves the name unchanged, say that the session could not be renamed.' ]
+}
+
+@test "Copilot CLI: renames a session on its first prompt, which is then not named again" {
+  out="$(NAME='⚡ fast-ci' copilot '/babyname the fast CI')"
+  [[ "$(jq -r .additionalContext <<<"$out")" == *'"⚡ fast-ci"'* ]]
+  [ -z "$(NAME='x' copilot 'and the tests')" ]
+}
+
+@test "Copilot CLI: explains how to rename after a request with no text, and stays quiet when no name is found" {
+  out="$(NAME='x' copilot 'agent baby name')"
+  [ "$(jq -r .additionalContext <<<"$out")" = "$usage" ]
+  [ ! -e "$STUB_LOG.prompt" ]
+  [ -z "$(copilot 'agent baby name the lint job')" ]
+}

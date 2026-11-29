@@ -34,7 +34,9 @@ Copilot CLI runs plugin hooks only in folders you have trusted.
 
 ## Usage
 
-Start a session and send a prompt. The first prompt of a session without a name gives it one, and later prompts and sessions you have named yourself are left alone.
+Start a session and send a prompt. The first prompt of a session without a name gives it one, and later prompts and sessions you have named yourself are left alone until you ask for a new name.
+
+To name a session again, type `/babyname`, the plugin's [`babyname`](skills/babyname/SKILL.md) skill, or `agent baby name`, followed by a few words about the session, such as `/babyname the lint cache`. The configured strategies name the session after those words, and the agent only confirms it. To name a session from its conversation, use the host's own `/rename`.
 
 By default, a session is named after a short topic of its first prompt, with an emoji, such as `🔊 loud-laptop-fan` for "why is my laptop so loud". The topic and emoji come from the host's small model, Haiku; use the `repo` strategy to name sessions after their repository without asking a model.
 

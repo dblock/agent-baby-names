@@ -9,6 +9,8 @@ NumPy
 UTF
 WSL
 argjson
+babyname
+babynames
 awk
 babynames
 busybox

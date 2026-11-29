@@ -1,0 +1,26 @@
+# shellcheck shell=bash
+# Renames a session on request, for the host hooks. A prompt of /babyname or agent baby name, in any case, followed by
+# a few words names the session again after those words.
+#   rename_requested prompt  succeeds when the prompt asks for a rename, setting rename_hint to the text after it
+#   rename_usage             prints context that asks the agent to explain how to rename, for a request with no text
+
+rename_requested() {
+  local request='^[[:space:]]*(/babyname|agent[[:space:]]+baby[[:space:]]+name)([[:space:]]|$)'
+  local status=1 nocase=0
+  shopt -q nocasematch && nocase=1
+  shopt -s nocasematch
+  if [[ "$1" =~ $request ]]; then
+    rename_hint="${1:${#BASH_REMATCH[0]}}"
+    rename_hint="${rename_hint#"${rename_hint%%[![:space:]]*}"}"
+    rename_hint="${rename_hint%"${rename_hint##*[![:space:]]}"}"
+    status=0
+  fi
+  [[ $nocase -eq 1 ]] || shopt -u nocasematch
+  return $status
+}
+
+rename_usage() {
+  printf '%s' 'The user asked agent-baby-names to rename this session without saying what it is about.' \
+    ' Reply only "Type /babyname or agent baby name followed by a few words about this session to name it after' \
+    ' them, or /rename to have the host name it from the conversation." and do nothing else.'
+}
