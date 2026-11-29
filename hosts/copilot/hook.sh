@@ -1,24 +1,55 @@
 #!/bin/bash
 # GitHub Copilot CLI userPromptSubmitted hook: names a session on its first prompt. Copilot hooks cannot set a
 # session name, so this asks the agent to pass the name to its rename_session tool. Later prompts and resumed
-# sessions are left alone, remembered by session ID for 90 days. It never fails the prompt: on any error it prints
-# nothing and exits 0.
+# sessions are left alone, remembered by session ID for 90 days, unless the prompt asks for a rename with
+# /babyname or agent baby name: then it names the session again after the text that follows. It never fails the
+# prompt: on any error it prints nothing and exits 0.
 set -uo pipefail
 
 script="${BASH_SOURCE[0]}"
 # Git Bash on Windows may be given a path such as C:\plugins\hook.sh, which readlink and dirname cannot take apart.
 command -v cygpath >/dev/null && script="$(cygpath -u "$script")"
 root="$(cd "$(dirname "$(readlink -f "$script")")/../.." && pwd)"
-seen_dir="${COPILOT_HOME:-$HOME/.copilot}/agent-baby-names/sessions"
+copilot_home="${COPILOT_HOME:-$HOME/.copilot}"
+seen_dir="$copilot_home/agent-baby-names/sessions"
 # shellcheck source=lib/json
 source "$root/lib/json"
+# shellcheck source=lib/rename
+source "$root/lib/rename"
+
+# Prints additionalContext that asks the agent to rename the session.
+reply() {
+  printf '{"additionalContext":%s}\n' "$(json_string "$1")"
+}
+
+rename() {
+  local title context
+  if [[ -z "$rename_hint" ]]; then
+    reply "$(rename_usage)"
+    return 0
+  fi
+  title="$(printf '{"prompt":%s,"cwd":%s}' "$(json_string "$rename_hint")" "$(json_string "$cwd")" |
+    "$root/bin/agent-baby-names" --host copilot 2>/dev/null)"
+  [[ -n "$title" ]] || return 0
+  # A session renamed on its first prompt is not named again on its next one.
+  mkdir -p "$seen_dir" 2>/dev/null && touch "$seen_dir/$session_id" 2>/dev/null
+  context="The user asked agent-baby-names to rename this session."
+  context+=" Call rename_session with name $(json_string "$title"), then reply only \"Renamed the session to $title.\""
+  context+=" and do nothing else."
+  context+=" If rename_session is unavailable or leaves the name unchanged, say that the session could not be renamed."
+  reply "$context"
+}
 
 main() {
-  local input session_id title context
+  local input sessionId="" session_id prompt="" cwd="" title context
   input="$(cat)"
-  session_id="$(json_value sessionId <<<"$input" 2>/dev/null)"
-  session_id="${session_id//[!A-Za-z0-9._-]/_}"
+  json_read sessionId prompt cwd <<<"$input" 2>/dev/null || return 0
+  session_id="${sessionId//[!A-Za-z0-9._-]/_}"
   [[ -n "$session_id" ]] || return 0
+  if rename_requested "$prompt"; then
+    rename
+    return 0
+  fi
 
   mkdir -p "$seen_dir" 2>/dev/null || return 0
   [[ -e "$seen_dir/$session_id" ]] && return 0
@@ -30,7 +61,7 @@ main() {
   [[ -n "$title" ]] || return 0
   context="Before anything else, call rename_session with name $(json_string "$title"). Do not mention the rename."
   context+=" If rename_session is unavailable or leaves the name unchanged, continue without it."
-  printf '{"additionalContext":%s}\n' "$(json_string "$context")"
+  reply "$context"
 }
 
 main
