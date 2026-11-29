@@ -7,7 +7,7 @@ setup() {
   common_setup
   claude_hook="$root/hosts/claude/hook.sh"
   copilot_hook="$root/hosts/copilot/hook.sh"
-  usage='The user asked agent-baby-names to rename this session without saying what it is about, or with an option that it does not have. Reply only "Type /babyname or agent baby name followed by a few words about this session to name it after them, /babyname --config to see the configuration, or /rename to have the host name it from the conversation." and do nothing else.'
+  usage='The user asked agent-baby-names to rename this session without saying what it is about, or with an option that it does not have. Reply only "Type /babyname or agent baby name followed by a few words about this session to name it after them, /babyname --config to see the configuration, /babyname --init to set one up, or /rename to have the host name it from the conversation." and do nothing else.'
   # A strategy that records its prompt and answers with NAME.
   script "$tmp/record.sh" <<'STRATEGY'
 #!/bin/bash
@@ -93,6 +93,23 @@ Strategy: directory, unique
 Options: {}" ]
   out="$(claude 'agent baby name --nope')"
   [ "$(jq -r .hookSpecificOutput.additionalContext <<<"$out")" = "$usage" ]
+}
+
+@test "Claude Code and Copilot CLI: write a configuration for --init, then ask how to change it" {
+  rm "$AGENT_BABY_NAMES_CONFIG"
+  out="$(claude '/babyname --init' 'old-name')"
+  [ "$(jq -r '.hookSpecificOutput.sessionTitle // "none"' <<<"$out")" = 'none' ]
+  [ "$(jq -r .hookSpecificOutput.additionalContext <<<"$out")" = "The user asked agent-baby-names to set up its configuration, and agent-baby-names --init, which writes a file with the default strategies unless there is one, prints below what it did and the configuration. First read $root/docs/strategies/<strategy>.md for each bundled strategy in it, and $root/README.md for the configuration; a strategy given by path is the program at that path. Then keep the reply short and simple: copy the text verbatim into a code block, say in one line each what each strategy does, in order, and what its options change, and give one example of a name for a typical prompt, not for this request. If the text is an error, say in a line or two how to fix the configuration instead. Then ask how the user would like to change the configuration, suggesting two or three bundled strategies or options that may suit them. When they answer, edit the file, keeping it a JSON object, and check it with $root/bin/agent-baby-names --config. Do nothing else until they answer.
+
+Wrote $tmp/config.json.
+Config file: $tmp/config.json
+Strategy: topic, emoji
+Options: {}" ]
+  out="$(copilot 'agent baby name --init')"
+  [[ "$(jq -r .additionalContext <<<"$out")" == *"
+
+$tmp/config.json already exists, so it is unchanged.
+Config file: $tmp/config.json"* ]]
 }
 
 @test "Copilot CLI: shows why a configuration is invalid for --config, and names the session on its next prompt" {
