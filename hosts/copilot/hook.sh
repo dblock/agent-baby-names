@@ -1,9 +1,9 @@
 #!/bin/bash
 # GitHub Copilot CLI userPromptSubmitted hook: names a session on its first prompt. Copilot hooks cannot set a
 # session name, so this asks the agent to pass the name to its rename_session tool. Later prompts and resumed
-# sessions are left alone, remembered by session ID for 90 days, unless the prompt asks for a rename with
-# /babyname or agent baby name: then it names the session again after the text that follows. It never fails the
-# prompt: on any error it prints nothing and exits 0.
+# sessions are left alone, remembered by session ID for 90 days, unless the prompt is a /babyname or agent baby name
+# request: then it names the session again after the text that follows, or shows the configuration for --config. It
+# never fails the prompt: on any error it prints nothing and exits 0.
 set -uo pipefail
 
 script="${BASH_SOURCE[0]}"
@@ -22,12 +22,18 @@ reply() {
   printf '{"additionalContext":%s}\n' "$(json_string "$1")"
 }
 
+babyname() {
+  local context
+  case "$rename_hint" in
+    --config) context="$(rename_config "$root")" && reply "$context" ;;
+    "" | --*) reply "$(rename_usage)" ;;
+    *) rename ;;
+  esac
+}
+
+# Names the session again after the text of the request.
 rename() {
   local title context
-  if [[ -z "$rename_hint" ]]; then
-    reply "$(rename_usage)"
-    return 0
-  fi
   title="$(printf '{"prompt":%s,"cwd":%s}' "$(json_string "$rename_hint")" "$(json_string "$cwd")" |
     "$root/bin/agent-baby-names" --host copilot 2>/dev/null)"
   [[ -n "$title" ]] || return 0
@@ -47,7 +53,7 @@ main() {
   session_id="${sessionId//[!A-Za-z0-9._-]/_}"
   [[ -n "$session_id" ]] || return 0
   if rename_requested "$prompt"; then
-    rename
+    babyname
     return 0
   fi
 

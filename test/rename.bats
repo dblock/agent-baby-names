@@ -7,7 +7,7 @@ setup() {
   common_setup
   claude_hook="$root/hosts/claude/hook.sh"
   copilot_hook="$root/hosts/copilot/hook.sh"
-  usage='The user asked agent-baby-names to rename this session without saying what it is about. Reply only "Type /babyname or agent baby name followed by a few words about this session to name it after them, or /rename to have the host name it from the conversation." and do nothing else.'
+  usage='The user asked agent-baby-names to rename this session without saying what it is about, or with an option that it does not have. Reply only "Type /babyname or agent baby name followed by a few words about this session to name it after them, /babyname --config to see the configuration, or /rename to have the host name it from the conversation." and do nothing else.'
   # A strategy that records its prompt and answers with NAME.
   script "$tmp/record.sh" <<'STRATEGY'
 #!/bin/bash
@@ -80,4 +80,27 @@ copilot() {
   [ "$(jq -r .additionalContext <<<"$out")" = "$usage" ]
   [ ! -e "$STUB_LOG.prompt" ]
   [ -z "$(copilot 'agent baby name the lint job')" ]
+}
+
+@test "Claude Code: shows the configuration for --config, and usage for an unknown option" {
+  config '{"strategy": ["directory", "unique"]}'
+  out="$(claude '/babyname --config' 'old-name')"
+  [ "$(jq -r '.hookSpecificOutput.sessionTitle // "none"' <<<"$out")" = 'none' ]
+  [ "$(jq -r .hookSpecificOutput.additionalContext <<<"$out")" = "The user asked agent-baby-names for its configuration, which agent-baby-names --config prints below. First read $root/docs/strategies/<strategy>.md for each bundled strategy in it, and $root/README.md for the configuration; a strategy given by path is the program at that path. Then keep the reply short and simple: copy the text verbatim into a code block, say in one line each what each strategy does, in order, and what its options change, and give one example of a name for a typical prompt, not for this request. If the text is an error, say in a line or two how to fix the configuration instead. Do not run agent-baby-names, change nothing, and do nothing else.
+
+Config file: $tmp/config.json
+Strategy: directory, unique
+Options: {}" ]
+  out="$(claude 'agent baby name --nope')"
+  [ "$(jq -r .hookSpecificOutput.additionalContext <<<"$out")" = "$usage" ]
+}
+
+@test "Copilot CLI: shows why a configuration is invalid for --config, and names the session on its next prompt" {
+  config '[1]'
+  out="$(copilot 'agent baby name --config')"
+  [[ "$(jq -r .additionalContext <<<"$out")" == *"
+
+agent-baby-names: $tmp/config.json is not a JSON object." ]]
+  config "{\"strategy\": \"$tmp/record.sh\"}"
+  [[ "$(NAME='first' copilot 'fix the flaky CI' | jq -r .additionalContext)" == *'"first"'* ]]
 }
