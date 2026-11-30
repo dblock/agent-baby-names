@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 (Next)
+
+- Your contribution here.
+
 ## 0.5.0 (2026/11/30)
 
 - [#57](https://github.com/dblock/agent-baby-names/pull/57): Add host setup with `/babyname --setup` and explain how to enable an unavailable Copilot CLI rename tool - [@dblock](https://github.com/dblock).
