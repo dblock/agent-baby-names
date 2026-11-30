@@ -61,7 +61,7 @@ copilot() {
 
 @test "Copilot CLI: asks the agent to name a new session" {
   out="$(NAME='🧪 hello-world' copilot s1 'speed up the hello-world CI')"
-  [ "$(jq -r .additionalContext <<<"$out")" = 'Before anything else, call rename_session with name "🧪 hello-world". Do not mention naming the session. If rename_session is unavailable or leaves the name unchanged, continue without it.' ]
+  [ "$(jq -r .additionalContext <<<"$out")" = 'Before anything else, call rename_session with name "🧪 hello-world". Do not mention naming the session. If rename_session is unavailable, tell the user to run /settings sessionManagementTools.enabled on or /babyname --setup, then restart Copilot and retry. Explain that this also enables peer-session access. Do not change settings without an explicit request. If rename_session leaves the name unchanged, continue without it.' ]
   grep -qxF 'input={"prompt":"speed up the hello-world CI","cwd":"/work","host":"copilot","name":""}' "$STUB_LOG"
 }
 

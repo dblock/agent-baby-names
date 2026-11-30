@@ -31,9 +31,10 @@ babyname_usage() {
   version="$("$1/bin/agent-baby-names" --version 2>/dev/null)" || version=agent-baby-names
   printf '%s' 'The user asked agent-baby-names how to use it, with --help, without saying what this session is about,' \
     ' or with an option that it does not have.' \
-    " Reply only \"This is $version. Type /babyname or agent baby name followed by a few words about this session" \
-    ' to name it after them, /babyname --config to see the configuration, /babyname --init to set one up,' \
-    ' /babyname --list to see the strategies, /babyname --version to see the version, or /rename to have the host' \
+    " Reply only \"This is $version. Type /babyname --setup to set up this host, /babyname --init to create a" \
+    ' configuration, /babyname --config to see the configuration, /babyname --list to see the strategies,' \
+    ' /babyname or agent baby name followed by a few words about this session to name it after them,' \
+    ' /babyname --version to see the version, or /rename to have the host' \
     ' name it from the conversation." and do nothing else.'
 }
 

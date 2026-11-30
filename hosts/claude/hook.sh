@@ -3,7 +3,7 @@
 # because this hook or the user named them, are left alone, unless the prompt is a /babyname or agent baby name
 # request: then it names the session again after the text that follows, shows the configuration for --config, or
 # writes a configuration file for --init, unless there is one, and shows it, lists the strategies for --list, or
-# gives the version for --version.
+# gives the version for --version, or explains host setup for --setup.
 # It never fails the prompt: on any error it prints nothing and exits 0.
 set -uo pipefail
 
@@ -42,6 +42,9 @@ babyname() {
     return 0
   }
   case "$babyname_args" in
+    --setup)
+      reply "" 'The user asked to set up agent-baby-names for Claude Code. Reply only "Claude Code needs no additional host setup after installing agent-baby-names. Use /babyname --init to configure naming strategies." Do not name the session or change any settings.'
+      ;;
     --config | --init) context="$(babyname_config "$root" "$babyname_args")" && reply "" "$context" ;;
     --list) context="$(babyname_list "$root")" && reply "" "$context" ;;
     --version) context="$(babyname_version "$root")" && reply "" "$context" ;;
