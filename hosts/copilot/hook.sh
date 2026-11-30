@@ -4,7 +4,8 @@
 # sessions are left alone, remembered by session ID for 90 days, unless the prompt is a /babyname or agent baby name
 # request: then it names the session again after the text that follows, shows the configuration for --config, or
 # writes a configuration file for --init, unless there is one, and shows it, lists the strategies for --list, or gives
-# the version for --version. It never fails the prompt: on any error it prints nothing and exits 0.
+# the version for --version, or asks the agent to set up host settings for --setup.
+# It never fails the prompt: on any error it prints nothing and exits 0.
 set -uo pipefail
 
 script="${BASH_SOURCE[0]}"
@@ -26,6 +27,18 @@ reply() {
 babyname() {
   local context
   case "$babyname_args" in
+    --setup)
+      context="The user explicitly opted in to enabling Copilot CLI session management for agent-baby-names."
+      context+=" Read $(json_string "$copilot_home/settings.json") and set only sessionManagementTools.enabled to true."
+      context+=" Preserve every other setting, including other sessionManagementTools fields."
+      context+=" If the file is missing, create its parent folder and a JSON object with that setting."
+      context+=" If the existing file is invalid JSON, is not an object, or sessionManagementTools exists but is not"
+      context+=" an object, explain the problem and leave it unchanged."
+      context+=" Verify the saved JSON and enabled value before reporting success."
+      context+=" Explain that this enables peer-session access as well as renaming, and tell the user to restart"
+      context+=" Copilot and retry /babyname. Do not name the session or change any other file."
+      reply "$context"
+      ;;
     --config | --init) context="$(babyname_config "$root" "$babyname_args")" && reply "$context" ;;
     --list) context="$(babyname_list "$root")" && reply "$context" ;;
     --version) context="$(babyname_version "$root")" && reply "$context" ;;
@@ -45,7 +58,10 @@ name_session() {
   context="The user asked agent-baby-names to name this session."
   context+=" Call rename_session with name $(json_string "$title"), then reply only \"Named the session $title.\""
   context+=" and do nothing else."
-  context+=" If rename_session is unavailable or leaves the name unchanged, say that the session could not be named."
+  context+=" If rename_session is unavailable, tell the user to run /settings sessionManagementTools.enabled on"
+  context+=" or /babyname --setup, then restart Copilot and retry."
+  context+=" Explain that this also enables peer-session access. Do not change settings without an explicit request."
+  context+=" If rename_session leaves the name unchanged, say that the session could not be named."
   reply "$context"
 }
 
@@ -81,7 +97,10 @@ main() {
   [[ -n "$title" ]] || return 0
   context="Before anything else, call rename_session with name $(json_string "$title")."
   context+=" Do not mention naming the session."
-  context+=" If rename_session is unavailable or leaves the name unchanged, continue without it."
+  context+=" If rename_session is unavailable, tell the user to run /settings sessionManagementTools.enabled on"
+  context+=" or /babyname --setup, then restart Copilot and retry."
+  context+=" Explain that this also enables peer-session access. Do not change settings without an explicit request."
+  context+=" If rename_session leaves the name unchanged, continue without it."
   reply "$context"
 }
 

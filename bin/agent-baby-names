@@ -8,17 +8,17 @@ root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 usage() {
   cat <<'USAGE'
 Usage: agent-baby-names [--host <host>] < input.json
-       agent-baby-names --config | --init | --list | --version | --help
+       agent-baby-names --init | --config | --list | --version | --help
 
 Prints a name for an agent session from {"prompt", "cwd"} JSON on standard input, using the strategies
 configured in ~/.config/agent-baby-names/config.json, or in the file that AGENT_BABY_NAMES_CONFIG names.
 
 Options:
-  --host <host>  The agent that asks, claude or copilot, whose model a strategy may ask.
-  --config       Check the configuration and print its file, strategies, and options.
   --init         Write a configuration file with the default strategies, unless there is one, then print it
                  as --config does.
+  --config       Check the configuration and print its file, strategies, and options.
   --list         List the bundled strategies, marking the ones that the configuration uses.
+  --host <host>  The agent that asks, claude or copilot, whose model a strategy may ask.
   --version      Print the version.
   --help         Print this help.
 USAGE

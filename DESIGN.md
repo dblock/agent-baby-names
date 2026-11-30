@@ -79,6 +79,8 @@ The repository declares no marketplace of its own. The `dblock` marketplace in [
 
 Each host finds its hook through the plugin root. Claude Code expands `${CLAUDE_PLUGIN_ROOT}` in the hook command. Copilot CLI provides `COPILOT_PLUGIN_ROOT` in the hook's environment, so its registration uses that directly rather than mapping a custom variable through the hook's `env`. Copilot loads plugin hooks only in trusted folders. Both hosts read the marketplace and install the plugin from this repository's default branch.
 
+Copilot CLI requires `sessionManagementTools.enabled` for the agent to rename a session. Installation does not change host settings. The `/babyname --setup` request explicitly opts in: the Copilot hook asks the agent to set that value in `$COPILOT_HOME/settings.json` (default `~/.copilot/settings.json`), preserve other settings, and verify the result. Invalid existing JSON or settings objects must be left unchanged. Setup explains the broader peer-session access and asks for a restart. An unavailable rename tool gives the manual enable command and this setup request instead of a generic naming failure. In Claude Code, the same request explains that no additional host setup is needed and leaves settings and the session title unchanged.
+
 ## Naming on Request
 
 A prompt that starts with `/babyname`, the plugin's `babyname` skill, or `agent baby name`, in any case, names the session again, whether or not it has a name. The text after the request is the prompt that the strategies get.
@@ -96,15 +98,16 @@ Text after the request that starts with `--` is an option rather than words for 
 
 | Option      | What it does                                                                                                                                                                     |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--config`  | Asks the agent to show and explain what `agent-baby-names --config` prints: the config file, the strategy list, and the strategies' options, or the error that stops them.       |
+| `--setup`   | Sets up host prerequisites: enables session-management tools with the agent's help in Copilot CLI, or explains that no additional host setup is needed in Claude Code.           |
 | `--init`    | Writes the defaults, `{"strategy": ["topic", "emoji"]}`, when there is no config file, then shows and explains it like `--config` and asks how the user would like to change it. |
+| `--config`  | Asks the agent to show and explain what `agent-baby-names --config` prints: the config file, the strategy list, and the strategies' options, or the error that stops them.       |
 | `--list`    | Asks the agent to show what `agent-baby-names --list` prints: each bundled strategy with the first sentence of its documentation, marking those the configuration lists.         |
 | `--version` | Asks the agent to give the version that `agent-baby-names --version` prints, so the user can tell which release the host loaded.                                                 |
 | `--help`    | Gets the same usage reply as a request without words, as does an unknown option, starting with the version.                                                                      |
 
-For `--config`, the model shows the output verbatim and explains it short and simple: a line for each strategy in order with what its options change and one example name, or how to fix the error. It reads the strategies' documentation in `docs/strategies`, which ships with the plugin. This surfaces errors that the hook otherwise hides. A Claude Code hook that blocks the prompt could show the text without a model, but could not explain it, and Claude Code adds a header and the prompt around it.
-
 `--init` leaves an existing file alone, so it is safe to repeat. When the user answers, the agent edits the file and checks it with `--config`. The file is minimal so that the agent, with the strategies' documentation, suggests the options that matter to the user rather than every default.
+
+For `--config`, the model shows the output verbatim and explains it short and simple: a line for each strategy in order with what its options change and one example name, or how to fix the error. It reads the strategies' documentation in `docs/strategies`, which ships with the plugin. This surfaces errors that the hook otherwise hides. A Claude Code hook that blocks the prompt could show the text without a model, but could not explain it, and Claude Code adds a header and the prompt around it.
 
 `--list` takes each description from the strategy's documentation, which stays the one place that describes it. It reads the configuration only as far as it can, so the list still shows while the configuration is broken.
 

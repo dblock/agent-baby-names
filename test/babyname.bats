@@ -8,7 +8,7 @@ setup() {
   claude_hook="$root/hosts/claude/hook.sh"
   copilot_hook="$root/hosts/copilot/hook.sh"
   version="$(sed -n 's/^VERSION="\(.*\)"$/\1/p' "$root/bin/agent-baby-names")"
-  usage="The user asked agent-baby-names how to use it, with --help, without saying what this session is about, or with an option that it does not have. Reply only \"This is agent-baby-names $version. Type /babyname or agent baby name followed by a few words about this session to name it after them, /babyname --config to see the configuration, /babyname --init to set one up, /babyname --list to see the strategies, /babyname --version to see the version, or /rename to have the host name it from the conversation.\" and do nothing else."
+  usage="The user asked agent-baby-names how to use it, with --help, without saying what this session is about, or with an option that it does not have. Reply only \"This is agent-baby-names $version. Type /babyname --setup to set up this host, /babyname --init to create a configuration, /babyname --config to see the configuration, /babyname --list to see the strategies, /babyname or agent baby name followed by a few words about this session to name it after them, /babyname --version to see the version, or /rename to have the host name it from the conversation.\" and do nothing else."
   # A strategy that records its prompt and answers with NAME.
   script "$tmp/record.sh" <<'STRATEGY'
 #!/bin/bash
@@ -78,6 +78,50 @@ copilot_skill() {
   [ ! -e "$COPILOT_HOME/agent-baby-names/sessions/s1" ]
 }
 
+@test "Copilot CLI: setup explicitly asks the agent to enable session management without changing settings in the hook" {
+  mkdir -p "$COPILOT_HOME"
+  settings='{"theme":"dark","sessionManagementTools":{"enabled":false,"list":false}}'
+  printf '%s\n' "$settings" >"$COPILOT_HOME/settings.json"
+  out="$(copilot_skill --setup)"
+  context="$(jq -r .additionalContext <<<"$out")"
+  [[ "$context" == *"$(jq -Rn --arg p "$COPILOT_HOME/settings.json" '$p')"* ]]
+  [[ "$context" == *'set only sessionManagementTools.enabled to true'* ]]
+  [[ "$context" == *'Preserve every other setting, including other sessionManagementTools fields.'* ]]
+  [[ "$context" == *'Verify the saved JSON and enabled value before reporting success.'* ]]
+  [[ "$context" == *'peer-session access'*'restart'* ]]
+  [ "$(cat "$COPILOT_HOME/settings.json")" = "$settings" ]
+  [ ! -e "$STUB_LOG.prompt" ]
+  [ ! -e "$COPILOT_HOME/agent-baby-names/sessions/s1" ]
+}
+
+@test "Copilot CLI: setup handles missing or invalid settings through explicit safe instructions" {
+  out="$(copilot '/babyname --setup')"
+  context="$(jq -r .additionalContext <<<"$out")"
+  [[ "$context" == *'If the file is missing, create its parent folder and a JSON object with that setting.'* ]]
+  [[ "$context" == *'invalid JSON'*'not an object'*'leave it unchanged.'* ]]
+  [ ! -e "$COPILOT_HOME" ]
+  [ ! -e "$STUB_LOG.prompt" ]
+}
+
+@test "Claude Code: setup explains that no host changes are needed without naming the session" {
+  for request in '/babyname --setup' '/agent-baby-names:babyname --setup' 'agent baby name --setup'; do
+    out="$(claude "$request" 'old-name')"
+    [ "$(jq -r .hookSpecificOutput.hookEventName <<<"$out")" = 'UserPromptSubmit' ]
+    [[ "$(jq -r .hookSpecificOutput.additionalContext <<<"$out")" == *'Claude Code needs no additional host setup'*'/babyname --init'*'Do not name the session or change any settings.' ]]
+    [ "$(jq -r .hookSpecificOutput.sessionTitle <<<"$out")" = null ]
+  done
+  [ ! -e "$STUB_LOG.prompt" ]
+  [ ! -e "$COPILOT_HOME" ]
+}
+
+@test "Copilot CLI: an unavailable rename tool explains opt-in setup rather than changing settings" {
+  context="$(NAME='baby' copilot '/babyname baby' | jq -r .additionalContext)"
+  [[ "$context" == *'If rename_session is unavailable, tell the user to run /settings sessionManagementTools.enabled on'* ]]
+  [[ "$context" == *'/babyname --setup'* ]]
+  [[ "$context" == *'peer-session access. Do not change settings without an explicit request.'* ]]
+  [ ! -e "$COPILOT_HOME/settings.json" ]
+}
+
 @test "Copilot CLI: expanded skill names an existing session using only its arguments" {
   NAME='first' copilot 'first task' >/dev/null
   words=$'cache the "lint" job\nARGUMENTS: keep this line'
@@ -88,7 +132,7 @@ copilot_skill() {
 }
 
 @test "Copilot CLI: expanded skills preserve options and support the short command" {
-  for option in --config --init --list --version --help --nope; do
+  for option in --config --init --setup --list --version --help --nope; do
     [ "$(copilot_skill "$option")" = "$(copilot "/babyname $option")" ]
   done
   [ "$(copilot_skill --help /babyname | jq -r .additionalContext)" = "$usage" ]
@@ -118,7 +162,7 @@ copilot_skill() {
   NAME='first' copilot 'fix the flaky CI' >/dev/null
   out="$(NAME='🧹 lint-cache' copilot 'agent baby name cache the lint job')"
   [ "$(cat "$STUB_LOG.prompt")" = 'cache the lint job' ]
-  [ "$(jq -r .additionalContext <<<"$out")" = 'The user asked agent-baby-names to name this session. Call rename_session with name "🧹 lint-cache", then reply only "Named the session 🧹 lint-cache." and do nothing else. If rename_session is unavailable or leaves the name unchanged, say that the session could not be named.' ]
+  [ "$(jq -r .additionalContext <<<"$out")" = 'The user asked agent-baby-names to name this session. Call rename_session with name "🧹 lint-cache", then reply only "Named the session 🧹 lint-cache." and do nothing else. If rename_session is unavailable, tell the user to run /settings sessionManagementTools.enabled on or /babyname --setup, then restart Copilot and retry. Explain that this also enables peer-session access. Do not change settings without an explicit request. If rename_session leaves the name unchanged, say that the session could not be named.' ]
 }
 
 @test "Copilot CLI: names a session on request on its first prompt, which is then not named again" {

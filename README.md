@@ -32,6 +32,8 @@ copilot plugin install agent-baby-names@dblock
 
 Copilot CLI runs plugin hooks only in folders you have trusted.
 
+Copilot CLI also needs session-management tools enabled so the agent can name the session. Run `/settings sessionManagementTools.enabled on`, or invoke `/agent-baby-names:babyname --setup` to ask the agent to enable it while preserving your other settings. Restart Copilot afterward. This enables peer-session access as well as renaming. Plugin installation does not change this global setting automatically. In Claude Code, `/babyname --setup` explains that no additional host setup is needed.
+
 ### Requirements
 
 - Bash. [jq](https://jqlang.org/) is used when it is installed, but it isn't required.
@@ -45,10 +47,11 @@ Sessions that already have a name are left alone, unless you ask for a new one w
 
 | Type                  | To                                                                        |
 | --------------------- | ------------------------------------------------------------------------- |
-| `/babyname <words>`   | Name the session again after a few words, such as `/babyname lint cache`. |
-| `/babyname --config`  | See the configuration, with an explanation of each strategy.              |
+| `/babyname --setup`   | Set up host prerequisites, if needed, with the agent's help.              |
 | `/babyname --init`    | Create a configuration file, then change it with the agent's help.        |
+| `/babyname --config`  | See the configuration, with an explanation of each strategy.              |
 | `/babyname --list`    | See the built-in strategies, marking the ones you use.                    |
+| `/babyname <words>`   | Name the session again after a few words, such as `/babyname lint cache`. |
 | `/babyname --version` | See the version.                                                          |
 | `/babyname --help`    | See the version and these requests.                                       |
 
@@ -88,7 +91,7 @@ The strategies run in order. Each one gets the name so far and keeps it, changes
 2. `topic` writes a topic when there is no checkout.
 3. `emoji` puts an emoji before the name.
 
-See [Recipes](docs/recipes.md) for more combinations. The same requests also work outside a session: `agent-baby-names --config`, `--init`, `--list`, `--version`, and `--help`.
+See [Recipes](docs/recipes.md) for more combinations. Configuration and information requests also work outside a session: `agent-baby-names --init`, `--config`, `--list`, `--version`, and `--help`. Host setup with `--setup` is available only through the session skill.
 
 ### Built-in Strategies
 
