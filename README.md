@@ -35,7 +35,7 @@ Copilot CLI runs plugin hooks only in folders you have trusted.
 ### Requirements
 
 - Bash. [jq](https://jqlang.org/) is used when it is installed, but it isn't required.
-- On Windows, Git Bash, which comes with [Git for Windows](https://gitforwindows.org/). If the WSL `bash` comes first on `PATH`, set `COPILOT_BASH_PATH` to Git Bash's `bash.exe` for Copilot CLI.
+- On Windows, Git Bash, which comes with [Git for Windows](https://gitforwindows.org/). The Copilot CLI hook finds Git Bash automatically, even when the WSL `bash` comes first on `PATH`. It checks `COPILOT_BASH_PATH`, Git on `PATH`, the Git for Windows registry entries, and standard installation folders. For a custom installation it cannot find, set `COPILOT_BASH_PATH` to Git Bash's `bash.exe`.
 
 ## Usage
 

@@ -3,7 +3,10 @@ BusyBox
 CLI
 CONV
 EXCL
+HKCU
+HKLM
 Intridea
+LASTEXITCODE
 Node.js
 NumPy
 UTF

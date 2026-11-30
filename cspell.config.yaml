@@ -12,6 +12,7 @@ files:
   - lib/strategy
   - npr.config.js
   - hosts/*/hook.sh
+  - hosts/*/hook.ps1
   - strategies/*/strategy.sh
   - strategies/emoji/emojis.txt
   - scripts/*.sh

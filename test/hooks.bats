@@ -138,3 +138,39 @@ copilot() {
     <<<'{"sessionId": "s6", "prompt": "x", "cwd": "C:\\work"}')"
   [[ "$(jq -r .additionalContext <<<"$out")" == *'"baby"'* ]]
 }
+
+@test "the Windows Copilot hook selects Git Bash with WSL first on PATH and preserves Unicode" {
+  [[ "$OSTYPE" == msys* || "$OSTYPE" == cygwin* ]] || skip "Only Windows runs the PowerShell hook."
+  command="$(jq -r '.hooks.userPromptSubmitted[0].powershell' <"$root/hooks/copilot.json")"
+  cd "$tmp"
+  out="$(jq -cn '{sessionId: "windows", prompt: "fix the café", cwd: "C:\\work"}' |
+    NAME='🍼 café' COPILOT_PLUGIN_ROOT="$(cygpath -w "$root")" COPILOT_BASH_PATH="" \
+      PATH="/c/Windows/System32:$PATH" powershell.exe -NoProfile -NonInteractive -Command "$command")"
+  [[ "$(jq -r .additionalContext <<<"$out")" == *'"🍼 café"'* ]]
+  grep -qF '"prompt":"fix the café"' "$STUB_LOG"
+}
+
+@test "the Windows Copilot hook accepts an explicit Git Bash and ignores a WSL override" {
+  [[ "$OSTYPE" == msys* || "$OSTYPE" == cygwin* ]] || skip "Only Windows runs the PowerShell hook."
+  for executable in "$(cygpath -w /bin/bash)" 'C:\Windows\System32\bash.exe'; do
+    out="$(COPILOT_BASH_PATH="$executable" powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass \
+      -File "$(cygpath -w "$root/hosts/copilot/hook.ps1")" \
+      <<<'{"sessionId":"windows","prompt":"/babyname --version","cwd":"C:\\work"}')"
+    [[ "$(jq -r .additionalContext <<<"$out")" == *"This is agent-baby-names "* ]]
+  done
+}
+
+@test "the Windows Copilot hook gives setup guidance without failing when Git Bash is missing" {
+  [[ "$OSTYPE" == msys* || "$OSTYPE" == cygwin* ]] || skip "Only Windows runs the PowerShell hook."
+  cat >"$tmp/missing.ps1" <<'POWERSHELL'
+function Get-Command {}
+function Get-ItemProperty {}
+function Test-Path { $false }
+& $env:BABYNAME_TEST_LAUNCHER
+POWERSHELL
+  run --separate-stderr env BABYNAME_TEST_LAUNCHER="$(cygpath -w "$root/hosts/copilot/hook.ps1")" \
+    powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$(cygpath -w "$tmp/missing.ps1")"
+  [ "$status" -eq 0 ] && [ -z "$stderr" ]
+  [[ "$(jq -r .additionalContext <<<"$output")" == *'install Git for Windows from https://gitforwindows.org/'* ]]
+  [ ! -s "$STUB_LOG" ]
+}
