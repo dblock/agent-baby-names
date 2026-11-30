@@ -12,7 +12,7 @@
 #   babyname_list root         prints context that asks the agent to show what agent-baby-names --list prints
 
 babyname_requested() {
-  local request='^[[:space:]]*(/babyname|agent[[:space:]]+baby[[:space:]]+name)([[:space:]]|$)'
+  local request='^[[:space:]]*(/(agent-baby-names:)?babyname|agent[[:space:]]+baby[[:space:]]+name)([[:space:]]|$)'
   local status=1 nocase=0
   shopt -q nocasematch && nocase=1
   shopt -s nocasematch

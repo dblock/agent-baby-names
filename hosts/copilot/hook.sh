@@ -55,6 +55,17 @@ main() {
   json_read sessionId prompt cwd <<<"$input" 2>/dev/null || return 0
   session_id="${sessionId//[!A-Za-z0-9._-]/_}"
   [[ -n "$session_id" ]] || return 0
+  # Copilot expands a typed skill before running prompt hooks, with its arguments at the end of the context.
+  local skill_request='^The user explicitly invoked the "/(agent-baby-names:)?babyname" skill\. Follow its instructions now\.'
+  if [[ "$prompt" =~ $skill_request &&
+    "$prompt" == *$'\n\n<skill-context name="babyname">\n'*$'\n</skill-context>' ]]; then
+    prompt="${prompt%$'\n</skill-context>'}"
+    if [[ "$prompt" == *$'\nARGUMENTS: '* ]]; then
+      prompt="/babyname ${prompt#*$'\nARGUMENTS: '}"
+    else
+      prompt="/babyname"
+    fi
+  fi
   if babyname_requested "$prompt"; then
     babyname
     return 0

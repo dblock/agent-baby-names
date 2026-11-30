@@ -10,7 +10,8 @@ set -uo pipefail
 IFS= read -r -d '' input
 # A /babyname or agent baby name request starts the prompt, in any case; lib/babyname checks it exactly.
 phrase='[Aa][Gg][Ee][Nn][Tt][[:space:]]+[Bb][Aa][Bb][Yy][[:space:]]+[Nn][Aa][Mm][Ee]'
-request="\"prompt\"[[:space:]]*:[[:space:]]*\"[[:space:]]*(/[Bb][Aa][Bb][Yy][Nn][Aa][Mm][Ee]|$phrase)[^[:alnum:]]"
+plugin='[Aa][Gg][Ee][Nn][Tt]-[Bb][Aa][Bb][Yy]-[Nn][Aa][Mm][Ee][Ss]'
+request="\"prompt\"[[:space:]]*:[[:space:]]*\"[[:space:]]*(/($plugin:)?[Bb][Aa][Bb][Yy][Nn][Aa][Mm][Ee]|$phrase)[^[:alnum:]]"
 action=""
 [[ ! "$input" =~ $request ]] || action=babyname
 # Every prompt after the first has a title, so it stops here without running anything. A quote inside a JSON string

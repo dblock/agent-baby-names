@@ -52,7 +52,7 @@ Sessions that already have a name are left alone, unless you ask for a new one w
 | `/babyname --version` | See the version.                                                          |
 | `/babyname --help`    | See the version and these requests.                                       |
 
-You can type `agent baby name` instead of `/babyname`. To name a session from its conversation instead, use the host's own `/rename`.
+You can type `agent baby name` instead of `/babyname`. If the host lists the skill as `/agent-baby-names:babyname`, use that command with the same words or options. To name a session from its conversation instead, use the host's own `/rename`.
 
 ### Examples
 

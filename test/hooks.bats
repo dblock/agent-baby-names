@@ -123,9 +123,18 @@ copilot() {
 @test "the Copilot CLI hook registration runs the Copilot CLI hook" {
   file="$root/$(jq -r .hooks <"$root/.github/plugin/plugin.json")"
   hook="$(jq -c '.hooks.userPromptSubmitted[0]' <"$file")"
-  # shellcheck disable=SC2016 # The registration names the variable literally.
-  [ "$(jq -r '.env.AGENT_BABY_NAMES_PLUGIN_ROOT' <<<"$hook")" = '${PLUGIN_ROOT}' ]
-  out="$(NAME='🍼 baby' AGENT_BABY_NAMES_PLUGIN_ROOT="$root" bash -c "$(jq -r .bash <<<"$hook")" \
+  cd "$tmp"
+  unset AGENT_BABY_NAMES_PLUGIN_ROOT
+  out="$(NAME='🍼 baby' COPILOT_PLUGIN_ROOT="$root" bash -c "$(jq -r .bash <<<"$hook")" \
     <<<'{"sessionId": "s5", "prompt": "x", "cwd": "/"}')"
   [[ "$(jq -r .additionalContext <<<"$out")" == *'"🍼 baby"'* ]]
+}
+
+@test "the Copilot CLI hook registration runs with a Windows plugin root" {
+  [[ "$OSTYPE" == msys* || "$OSTYPE" == cygwin* ]] || skip "Only Git Bash on Windows has C:\\ paths."
+  command="$(jq -r '.hooks.userPromptSubmitted[0].bash' <"$root/hooks/copilot.json")"
+  cd "$tmp"
+  out="$(NAME='baby' COPILOT_PLUGIN_ROOT="$(cygpath -w "$root")" bash -c "$command" \
+    <<<'{"sessionId": "s6", "prompt": "x", "cwd": "C:\\work"}')"
+  [[ "$(jq -r .additionalContext <<<"$out")" == *'"baby"'* ]]
 }

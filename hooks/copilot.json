@@ -4,10 +4,7 @@
     "userPromptSubmitted": [
       {
         "type": "command",
-        "bash": "\"$AGENT_BABY_NAMES_PLUGIN_ROOT/hosts/copilot/hook.sh\"",
-        "env": {
-          "AGENT_BABY_NAMES_PLUGIN_ROOT": "${PLUGIN_ROOT}"
-        },
+        "bash": "\"${COPILOT_PLUGIN_ROOT}/hosts/copilot/hook.sh\"",
         "timeoutSec": 45
       }
     ]
