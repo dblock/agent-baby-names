@@ -30,6 +30,18 @@ copilot() {
   jq -cn --arg p "$1" '{sessionId: "s1", timestamp: 1, cwd: "/work", prompt: $p}' | "$copilot_hook"
 }
 
+# Matches the expanded skill prompt Copilot passes to userPromptSubmitted hooks.
+copilot_skill() {
+  local prompt
+  prompt="The user explicitly invoked the \"${2:-/agent-baby-names:babyname}\" skill. Follow its instructions now."
+  prompt+=$'\n\n<skill-context name="babyname">\n'
+  prompt+="Base directory for this skill: $root/skills/babyname"
+  prompt+=$'\n\n# Baby Name\n\nFollow the naming hook context.\n'
+  [[ $# -eq 0 ]] || prompt+=$'\n\nARGUMENTS: '"$1"$'\n'
+  prompt+='</skill-context>'
+  copilot "$prompt"
+}
+
 @test "Claude Code: names a titled session again after the text that follows the request, in any case" {
   out="$(NAME='🧹 lint-cache' claude '/babyname  cache the lint job ' 'old-name')"
   [ "$(cat "$STUB_LOG.prompt")" = 'cache the lint job' ]
@@ -46,7 +58,46 @@ copilot() {
   [ -z "$(NAME='x' claude 'please agent baby name' 'old-name')" ]
   [ -z "$(NAME='x' claude 'agent baby names are fun' 'old-name')" ]
   [ -z "$(NAME='x' claude '/babynames' 'old-name')" ]
-  [ -z "$(NAME='x' claude '/agent-baby-names:babyname x' 'old-name')" ]
+  [ -z "$(NAME='x' claude '/other:babyname x' 'old-name')" ]
+  [ -z "$(NAME='x' claude '/agent-baby-names:babynames x' 'old-name')" ]
+}
+
+@test "Claude Code and Copilot CLI: recognize the plugin's namespaced command" {
+  out="$(NAME='lint-cache' claude '/agent-baby-names:babyname cache the lint job' 'old-name')"
+  [ "$(jq -r .hookSpecificOutput.sessionTitle <<<"$out")" = 'lint-cache' ]
+  [ "$(cat "$STUB_LOG.prompt")" = 'cache the lint job' ]
+  out="$(NAME='fast-ci' copilot '/agent-baby-names:babyname the fast CI')"
+  [[ "$(jq -r .additionalContext <<<"$out")" == *'"fast-ci"'* ]]
+  [ "$(cat "$STUB_LOG.prompt")" = 'the fast CI' ]
+}
+
+@test "Copilot CLI: expanded skill with no arguments gives usage without naming the session" {
+  out="$(NAME='wrong-name' copilot_skill)"
+  [ "$(jq -r .additionalContext <<<"$out")" = "$usage" ]
+  [ ! -e "$STUB_LOG.prompt" ]
+  [ ! -e "$COPILOT_HOME/agent-baby-names/sessions/s1" ]
+}
+
+@test "Copilot CLI: expanded skill names an existing session using only its arguments" {
+  NAME='first' copilot 'first task' >/dev/null
+  words=$'cache the "lint" job\nARGUMENTS: keep this line'
+  out="$(NAME='lint-cache' copilot_skill "$words")"
+  [[ "$(jq -r .additionalContext <<<"$out")" == 'The user asked agent-baby-names to name this session.'*'"lint-cache"'* ]]
+  [ "$(cat "$STUB_LOG.prompt")" = "$words" ]
+  [ -z "$(NAME='wrong-name' copilot 'and the tests')" ]
+}
+
+@test "Copilot CLI: expanded skills preserve options and support the short command" {
+  for option in --config --init --list --version --help --nope; do
+    [ "$(copilot_skill "$option")" = "$(copilot "/babyname $option")" ]
+  done
+  [ "$(copilot_skill --help /babyname | jq -r .additionalContext)" = "$usage" ]
+  [ ! -e "$STUB_LOG.prompt" ]
+}
+
+@test "Copilot CLI: does not treat another plugin's expanded skill as a naming request" {
+  NAME='first' copilot 'first task' >/dev/null
+  [ -z "$(NAME='wrong-name' copilot_skill --help /other:babyname)" ]
 }
 
 @test "Claude Code: explains how to name a session after a request with no text" {

@@ -4,6 +4,7 @@
 
 - [#52](https://github.com/dblock/agent-baby-names/pull/52): Show the version with `/babyname --version`, and in `/babyname --help` - [@dblock](https://github.com/dblock).
 - [#53](https://github.com/dblock/agent-baby-names/pull/53): Talk about naming sessions, not renaming them, in the code, replies, and documentation - [@dblock](https://github.com/dblock).
+- [#55](https://github.com/dblock/agent-baby-names/pull/55): Fix the Copilot CLI hook's plugin root and handle namespaced and expanded `/babyname` skill requests - [@dblock](https://github.com/dblock).
 - Your contribution here.
 
 ## 0.4.0 (2026/11/29)

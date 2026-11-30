@@ -77,14 +77,14 @@ The repository declares no marketplace of its own. The `dblock` marketplace in [
 - **Claude Code** passes `session_title` in the hook input, so its adapter names a session only while that is empty, and replies with `sessionTitle`.
 - **Copilot CLI** passes no name and its hooks cannot set one, so its adapter remembers each session ID it has seen in `~/.copilot/agent-baby-names/sessions`, forgetting them after 90 days. On a session's first prompt it replies with `additionalContext` asking the agent to call `rename_session`.
 
-Each host finds its hook through the plugin root. Claude Code expands `${CLAUDE_PLUGIN_ROOT}` in the hook command. Copilot CLI runs hooks in the plugin root but expands `${PLUGIN_ROOT}` only in a hook's `env`, so the registration maps it to `AGENT_BABY_NAMES_PLUGIN_ROOT`, and it loads plugin hooks only in trusted folders. Both hosts read the marketplace and install the plugin from this repository's default branch.
+Each host finds its hook through the plugin root. Claude Code expands `${CLAUDE_PLUGIN_ROOT}` in the hook command. Copilot CLI provides `COPILOT_PLUGIN_ROOT` in the hook's environment, so its registration uses that directly rather than mapping a custom variable through the hook's `env`. Copilot loads plugin hooks only in trusted folders. Both hosts read the marketplace and install the plugin from this repository's default branch.
 
 ## Naming on Request
 
 A prompt that starts with `/babyname`, the plugin's `babyname` skill, or `agent baby name`, in any case, names the session again, whether or not it has a name. The text after the request is the prompt that the strategies get.
 
 - The skill has a name of its own because both hosts' `/rename`, and Claude Code's `/name`, never reach a plugin's hook and hide a plugin skill of the same name.
-- Claude Code gives a hook a typed skill as the line the user typed, so one check in `lib/babyname` covers the skill and the phrase. The skill makes the request discoverable; its text, which the model sees only when the hook gave no name, says so.
+- Claude Code gives a hook a typed skill as the line the user typed, so one check in `lib/babyname` covers the skill and the phrase, including `/agent-baby-names:babyname`. Copilot CLI can expand the skill before running the hook; its adapter recognizes this plugin's skill context and extracts the trailing `ARGUMENTS:` text, or asks for usage when there are no arguments. The skill makes the request discoverable; its text, which the model sees only when the hook gave no name, says so.
 - A request without any words asks the agent to explain how to name a session, rather than reading the session's history, because the hosts' `/rename` already names a session from its conversation and their history files are internal formats that can change.
 - The strategies get the same input as for a new session, so a request that gives a session the name it has may make `unique` number it.
 
