@@ -131,7 +131,7 @@ The two can differ where JSON is loose: jq accepts numbers such as `01` and rewr
 
 ## Windows
 
-On Windows both hosts run the hooks in Git Bash, so the same scripts run there. Four differences are handled where they enter:
+On Windows both hosts run the hooks in Git Bash, so the same scripts run there. Copilot CLI starts `hosts/copilot/hook.ps1` in PowerShell first, which finds Git Bash through `COPILOT_BASH_PATH`, Git on `PATH`, the Git for Windows registry entries, or standard installation folders. It checks for Git Bash's companion `cygpath.exe` rather than running the WSL `bash.exe`, which would lose the Windows hook environment. The launcher forwards JSON input and output as UTF-8 and selects the same Bash for nested Copilot calls. When Git Bash is missing, it returns setup guidance in `additionalContext` without failing the prompt. Non-Windows hosts keep the Bash registration. Four other differences are handled where they enter:
 
 - A Windows checkout keeps LF line endings through `.gitattributes`.
 - The hooks and the folder in the input may be paths such as `C:\work\project`, which `cygpath -u` turns into `/c/work/project` before anything takes them apart.
