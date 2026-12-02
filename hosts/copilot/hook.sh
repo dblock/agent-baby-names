@@ -56,12 +56,16 @@ name_session() {
   # A session named on its first prompt is not named again on its next one.
   mkdir -p "$seen_dir" 2>/dev/null && touch "$seen_dir/$session_id" 2>/dev/null
   context="The user asked agent-baby-names to name this session."
-  context+=" Call rename_session with name $(json_string "$title"), then reply only \"Named the session $title.\""
-  context+=" and do nothing else."
+  context+=" Call rename_session with name $(json_string "$title")."
+  context+=" Only if the rename is applied, reply \"Named the session $title.\" and do nothing else."
   context+=" If rename_session is unavailable, tell the user to run /settings sessionManagementTools.enabled on"
   context+=" or /babyname --setup, then restart Copilot and retry."
   context+=" Explain that this also enables peer-session access. Do not change settings without an explicit request."
-  context+=" If rename_session leaves the name unchanged, say that the session could not be named."
+  context+=" If rename_session returns applied: false or leaves the name unchanged, explain that the rename was not"
+  context+=" applied and Copilot CLI's rename tool preserves user-chosen session names and cannot override them."
+  context+=" Give the manual alternative as a code block containing $(json_string "/rename $title")."
+  context+=" Do not claim to have verified a specific reason unless the tool reports it."
+  context+=" Do not edit session metadata or retry the same rename."
   reply "$context"
 }
 

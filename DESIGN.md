@@ -92,6 +92,8 @@ A prompt that starts with `/babyname`, the plugin's `babyname` skill, or `agent 
 
 Claude Code ignores `sessionTitle` from a hook that blocks the prompt, so the Claude Code adapter sets the title and adds context asking the model only to confirm the name. The Copilot CLI adapter asks the agent to call `rename_session` and confirm.
 
+For an explicit Copilot naming request, the agent confirms success only when the rename is applied. If the tool returns `applied: false` or leaves the name unchanged, the agent explains that the tool protects user-chosen names and provides the generated name in a manual `/rename` command. It must not claim a specific cause was verified unless the tool reports it, edit session metadata, or repeat the failed call. Automatic first-prompt naming remains silent when a rename is not applied.
+
 ### Options
 
 Text after the request that starts with `--` is an option rather than words for a name, so that more can follow.
