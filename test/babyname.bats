@@ -162,7 +162,22 @@ copilot_skill() {
   NAME='first' copilot 'fix the flaky CI' >/dev/null
   out="$(NAME='🧹 lint-cache' copilot 'agent baby name cache the lint job')"
   [ "$(cat "$STUB_LOG.prompt")" = 'cache the lint job' ]
-  [ "$(jq -r .additionalContext <<<"$out")" = 'The user asked agent-baby-names to name this session. Call rename_session with name "🧹 lint-cache", then reply only "Named the session 🧹 lint-cache." and do nothing else. If rename_session is unavailable, tell the user to run /settings sessionManagementTools.enabled on or /babyname --setup, then restart Copilot and retry. Explain that this also enables peer-session access. Do not change settings without an explicit request. If rename_session leaves the name unchanged, say that the session could not be named.' ]
+  context="$(jq -r .additionalContext <<<"$out")"
+  [[ "$context" == 'The user asked agent-baby-names to name this session. Call rename_session with name "🧹 lint-cache".'* ]]
+  [[ "$context" == *'Only if the rename is applied, reply "Named the session 🧹 lint-cache." and do nothing else.'* ]]
+}
+
+@test "Copilot CLI: explicit naming explains a declined rename and gives the generated name for manual use" {
+  for request in '/babyname cache lint' '/agent-baby-names:babyname cache lint' 'agent baby name cache lint'; do
+    context="$(NAME='🧹 lint-cache' copilot "$request" | jq -r .additionalContext)"
+    [[ "$context" == *'If rename_session returns applied: false or leaves the name unchanged, explain that the rename was not applied'* ]]
+    [[ "$context" == *"Copilot CLI's rename tool preserves user-chosen session names and cannot override them."* ]]
+    [[ "$context" == *'code block containing "/rename 🧹 lint-cache".'* ]]
+    [[ "$context" == *'Do not claim to have verified a specific reason unless the tool reports it.'* ]]
+    [[ "$context" == *'Do not edit session metadata or retry the same rename.'* ]]
+  done
+  context="$(NAME='say "hi"' copilot_skill 'greet the user' | jq -r .additionalContext)"
+  [[ "$context" == *'code block containing "/rename say \"hi\"".'* ]]
 }
 
 @test "Copilot CLI: names a session on request on its first prompt, which is then not named again" {

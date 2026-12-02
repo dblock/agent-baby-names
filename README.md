@@ -57,6 +57,8 @@ Sessions that already have a name are left alone, unless you ask for a new one w
 
 You can type `agent baby name` instead of `/babyname`. If the host lists the skill as `/agent-baby-names:babyname`, use that command with the same words or options. To name a session from its conversation instead, use the host's own `/rename`.
 
+The rename tool in Copilot CLI preserves user-chosen session names and cannot override them. If an explicit naming request generates a name but the tool does not apply it, the agent explains the limitation and gives you `/rename <generated name>` to run by hand. It does not change session metadata to bypass that protection.
+
 ### Examples
 
 <https://github.com/user-attachments/assets/a650ddbc-4070-443d-9946-073782ed6852>
