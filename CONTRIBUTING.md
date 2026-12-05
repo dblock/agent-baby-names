@@ -38,7 +38,7 @@ ESLint checks the Markdown with these plugins:
 
 The reviewed vocabulary is in `.spellcheck.txt`, which CSpell shares through `cspell.config.yaml`. Fix misspellings and add only legitimate terms.
 
-`@eslint/markdown` stays on 8.x because `eslint-plugin-markdown-preferences` and `eslint-plugin-markdown-links` do not support 9.x yet. CI installs the ShellCheck release pinned in `lint.yml`; update it when ShellCheck releases.
+CI installs the ShellCheck release pinned in `lint.yml`; update it when ShellCheck releases.
 
 ### Coverage
 
