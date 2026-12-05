@@ -37,4 +37,4 @@ The zip records the release's files as a check of what was released. Its files h
 
 ## Recovery
 
-Do not blindly rerun a failed release. Inspect the run's `npr-release` artifact and the tag, release, and `master` on GitHub, then follow npm-package-release's [recovery guide](https://github.com/dblock/npm-package-release/blob/v0.4.0/docs/usage.md#recovery). A rerun with the same inputs reuses what the failed run already pushed, and tags are never moved.
+Do not blindly rerun a failed release. Inspect the run's `npr-release` artifact and the tag, release, and `master` on GitHub, then follow npm-package-release's [recovery guide](https://github.com/dblock/npm-package-release/blob/v0.6.0/docs/usage.md#recovery). A rerun with the same inputs reuses what the failed run already pushed, and tags are never moved.
