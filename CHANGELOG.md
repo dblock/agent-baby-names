@@ -4,6 +4,7 @@
 
 - [#58](https://github.com/dblock/agent-baby-names/pull/58): Explain declined Copilot CLI naming requests and provide the generated name in a manual `/rename` command - [@dblock](https://github.com/dblock).
 - [#59](https://github.com/dblock/agent-baby-names/pull/59): Update development dependencies, including `@eslint/markdown` 9, npm-package-release 0.6.0, and ShellCheck 0.12.0 - [@dblock](https://github.com/dblock).
+- [#60](https://github.com/dblock/agent-baby-names/pull/60): Update Node.js for development and CI to 26.14.0 - [@dblock](https://github.com/dblock).
 - Your contribution here.
 
 ## 0.5.0 (2026/11/30)
