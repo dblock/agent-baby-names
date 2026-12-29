@@ -6,6 +6,7 @@
 - [#59](https://github.com/dblock/agent-baby-names/pull/59): Update development dependencies, including `@eslint/markdown` 9, npm-package-release 0.6.0, and ShellCheck 0.12.0 - [@dblock](https://github.com/dblock).
 - [#60](https://github.com/dblock/agent-baby-names/pull/60): Update Node.js for development and CI to 26.14.0 - [@dblock](https://github.com/dblock).
 - [#62](https://github.com/dblock/agent-baby-names/pull/62): Pin GitHub Actions to commit SHAs, and have Dependabot update npm-package-release and its release workflow in one pull request - [@dblock](https://github.com/dblock).
+- [#64](https://github.com/dblock/agent-baby-names/pull/64): Fix Claude Code naming a session again when it is resumed without its title - [@dblock](https://github.com/dblock).
 - Your contribution here.
 
 ## 0.5.0 (2026/11/30)

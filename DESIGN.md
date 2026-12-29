@@ -74,7 +74,7 @@ The repository declares no marketplace of its own. The `dblock` marketplace in [
 
 ## Hosts
 
-- **Claude Code** passes `session_title` in the hook input, so its adapter names a session only while that is empty, and replies with `sessionTitle`.
+- **Claude Code** passes `session_title` in the hook input, so its adapter names a session only while that is empty, and replies with `sessionTitle`. A resumed session can come back without its title, so the adapter also remembers the ID of each session that has one in `$CLAUDE_CONFIG_DIR/agent-baby-names/sessions` (default `~/.claude`), forgetting them 90 days after their last prompt, and leaves those alone.
 - **Copilot CLI** passes no name and its hooks cannot set one, so its adapter remembers each session ID it has seen in `~/.copilot/agent-baby-names/sessions`, forgetting them after 90 days. On a session's first prompt it replies with `additionalContext` asking the agent to call `rename_session`.
 
 Each host finds its hook through the plugin root. Claude Code expands `${CLAUDE_PLUGIN_ROOT}` in the hook command. Copilot CLI provides `COPILOT_PLUGIN_ROOT` in the hook's environment, so its registration uses that directly rather than mapping a custom variable through the hook's `env`. Copilot loads plugin hooks only in trusted folders. Both hosts read the marketplace and install the plugin from this repository's default branch.
