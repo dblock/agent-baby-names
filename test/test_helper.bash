@@ -1,6 +1,7 @@
 # shellcheck shell=bash disable=SC2034 # The tests that source this file use its variables.
-# Shared setup: every test runs with a temporary home, cache, configuration, and Copilot home, so it never reads the
-# user's own files, and with stub claude and copilot commands first on PATH, so it never calls a real model.
+# Shared setup: every test runs with a temporary home, cache, configuration, and Claude Code and Copilot homes, so it
+# never reads the user's own files, and with stub claude and copilot commands first on PATH, so it never calls a real
+# model.
 
 bats_require_minimum_version 1.5.0
 
@@ -19,6 +20,7 @@ common_setup() {
   export XDG_CONFIG_HOME="$tmp/config"
   export XDG_CACHE_HOME="$tmp/cache"
   export COPILOT_HOME="$tmp/copilot"
+  export CLAUDE_CONFIG_DIR="$tmp/claude"
   export AGENT_BABY_NAMES_CONFIG="$tmp/config.json"
   unset AGENT_BABY_NAMES_NESTED AGENT_BABY_NAMES_OPTIONS AGENT_BABY_NAMES_HOST AGENT_BABY_NAMES_ROOT
   unset AGENT_BABY_NAMES_STRATEGIES AGENT_BABY_NAMES_PICKING

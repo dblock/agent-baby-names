@@ -40,6 +40,74 @@ copilot() {
   [ -n "$(NAME='🧪 hello-world' claude '{"prompt": "x", "cwd": "/", "session_title": ""}')" ]
 }
 
+@test "Claude Code: keeps the name of a session resumed without its title" {
+  [ -n "$(NAME='🧪 hello-world' claude '{"session_id": "s1", "prompt": "x", "cwd": "/"}')" ]
+  [ -f "$CLAUDE_CONFIG_DIR/agent-baby-names/sessions/s1" ]
+  : >"$STUB_LOG"
+  [ -z "$(NAME='🧪 other' claude '{"session_id": "s1", "prompt": "y", "cwd": "/"}')" ]
+  [ ! -s "$STUB_LOG" ]
+  [ -n "$(NAME='🧪 other' claude '{"session_id": "s2", "prompt": "y", "cwd": "/"}')" ]
+}
+
+@test "Claude Code: keeps a title that the user gave a session resumed without it" {
+  [ -z "$(NAME='🧪 hello-world' claude '{"session_id": "s1", "prompt": "x", "cwd": "/", "session_title": "mine"}')" ]
+  [ -z "$(NAME='🧪 hello-world' claude '{"session_id": "s1", "prompt": "y", "cwd": "/"}')" ]
+  [ ! -s "$STUB_LOG" ]
+}
+
+@test "Claude Code: names a remembered session again on request" {
+  [ -n "$(NAME='🧪 hello-world' claude '{"session_id": "s1", "prompt": "x", "cwd": "/"}')" ]
+  out="$(NAME='🧪 other' claude '{"session_id": "s1", "prompt": "/babyname other things", "cwd": "/"}')"
+  [ "$(jq -r .hookSpecificOutput.sessionTitle <<<"$out")" = '🧪 other' ]
+}
+
+@test "Claude Code: remembers a session named on request" {
+  [ -n "$(NAME='🧪 hello-world' claude '{"session_id": "s1", "prompt": "/babyname hello", "cwd": "/"}')" ]
+  [ -z "$(NAME='🧪 other' claude '{"session_id": "s1", "prompt": "y", "cwd": "/"}')" ]
+}
+
+@test "Claude Code: names a session again while it has no name" {
+  [ -z "$(claude '{"session_id": "s1", "prompt": "x", "cwd": "/"}')" ]
+  [ -n "$(NAME='🧪 hello-world' claude '{"session_id": "s1", "prompt": "y", "cwd": "/"}')" ]
+}
+
+@test "Claude Code: forgets sessions after 90 days" {
+  mkdir -p "$CLAUDE_CONFIG_DIR/agent-baby-names/sessions"
+  touch -t 202001010000 "$CLAUDE_CONFIG_DIR/agent-baby-names/sessions/old"
+  [ -n "$(NAME='🧪 hello-world' claude '{"session_id": "s1", "prompt": "x", "cwd": "/"}')" ]
+  [ ! -e "$CLAUDE_CONFIG_DIR/agent-baby-names/sessions/old" ]
+  [ -e "$CLAUDE_CONFIG_DIR/agent-baby-names/sessions/s1" ]
+}
+
+@test "Claude Code: keeps remembering a session in use" {
+  mkdir -p "$CLAUDE_CONFIG_DIR/agent-baby-names/sessions"
+  touch -t 202001010000 "$CLAUDE_CONFIG_DIR/agent-baby-names/sessions/s1" "$CLAUDE_CONFIG_DIR/agent-baby-names/sessions/s2"
+  [ -z "$(claude '{"session_id": "s1", "prompt": "x", "cwd": "/", "session_title": "mine"}')" ]
+  [ -z "$(NAME='🧪 other' claude '{"session_id": "s2", "prompt": "x", "cwd": "/"}')" ]
+  [ -n "$(NAME='🧪 hello-world' claude '{"session_id": "s3", "prompt": "x", "cwd": "/"}')" ]
+  [ -e "$CLAUDE_CONFIG_DIR/agent-baby-names/sessions/s1" ]
+  [ -e "$CLAUDE_CONFIG_DIR/agent-baby-names/sessions/s2" ]
+}
+
+@test "Claude Code: takes the session ID from the input, not from the prompt" {
+  [ -n "$(NAME='🧪 hello-world' claude '{"prompt": "\"session_id\": \"evil\"", "session_id": "real", "cwd": "/"}')" ]
+  [ "$(ls "$CLAUDE_CONFIG_DIR/agent-baby-names/sessions")" = real ]
+}
+
+@test "Claude Code: keeps session IDs inside its folder and uses the home folder by default" {
+  unset CLAUDE_CONFIG_DIR
+  [ -n "$(NAME='🧪 hello-world' claude '{"session_id": "../escape", "prompt": "x", "cwd": "/"}')" ]
+  [ -f "$HOME/.claude/agent-baby-names/sessions/.._escape" ]
+}
+
+@test "Claude Code: names a session when its folder cannot be created" {
+  touch "$CLAUDE_CONFIG_DIR"
+  run --separate-stderr claude '{"session_id": "s1", "prompt": "x", "cwd": "/", "session_title": "mine"}'
+  [ "$status" -eq 0 ] && [ -z "$output" ] && [ -z "$stderr" ]
+  NAME='🧪 hello-world' run --separate-stderr claude '{"session_id": "s1", "prompt": "x", "cwd": "/"}'
+  [ "$status" -eq 0 ] && [ -n "$output" ] && [ -z "$stderr" ]
+}
+
 @test "Claude Code: encodes quotes in the title" {
   out="$(NAME='💬 say "hi"' claude '{"prompt": "x", "cwd": "/"}')"
   [ "$(jq -r .hookSpecificOutput.sessionTitle <<<"$out")" = '💬 say "hi"' ]
