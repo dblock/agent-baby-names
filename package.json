@@ -37,6 +37,6 @@
     "eslint-plugin-markdown-preferences": "^0.44.0",
     "eslint-plugin-markdown-preferences-paragraph": "^0.3.0",
     "eslint-plugin-prose-spellcheck": "^0.2.0",
-    "npm-package-release": "0.6.0"
+    "npm-package-release": "0.8.0"
   }
 }
