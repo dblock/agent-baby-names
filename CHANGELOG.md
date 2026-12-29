@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2 (Next)
+
+- Your contribution here.
+
 ## 0.5.1 (2026/12/29)
 
 - [#58](https://github.com/dblock/agent-baby-names/pull/58): Explain declined Copilot CLI naming requests and provide the generated name in a manual `/rename` command - [@dblock](https://github.com/dblock).
